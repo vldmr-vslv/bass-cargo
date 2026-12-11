@@ -1,0 +1,13 @@
+.env
+.env.*
+node_modules/
+dist/
+.astro/
+.next/
+out/
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+graphify-out/
+_refs/
