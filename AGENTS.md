@@ -30,7 +30,11 @@ Main documents: `SPEC.md`, `CONTEXT.md`. App version: `not yet`. See `docs/agent
 
 ### Commands
 
-Fill in when the stack is scaffolded: run, build, test.
+- Dev server: `npm run dev`
+- Build static site (`dist/`): `npm run build`
+- Astro diagnostics: `npm run check`
+- TypeScript check: `npm run typecheck`
+- Tests: `npm test` (`node --test tests/*.test.mjs`)
 
 ### Commits
 

@@ -1,0 +1,874 @@
+{
+  "ru": {
+    "seo": {
+      "title": "Доставка грузов из Турции и Китая | BASS CARGO",
+      "description": "Международная карго-доставка BASS CARGO из Турции и Китая в Россию, Беларусь, Казахстан, Кыргызстан, страны ЕС и Балканы. Авто, авиа и морские перевозки."
+    },
+    "brand": {
+      "name": "BASS CARGO",
+      "tagline": "Международная логистика из Турции и Китая"
+    },
+    "header": {
+      "nav": [
+        { "label": "Направления", "href": "#routes" },
+        { "label": "Услуги", "href": "#services" },
+        { "label": "Миссия и ценности", "href": "#mission" },
+        { "label": "Расчёт", "href": "#calculator" },
+        { "label": "Контакты", "href": "#contacts" }
+      ],
+      "ctaLabel": "Узнать цену",
+      "ctaHref": "#calculator",
+      "menuLabel": "Меню",
+      "localeLabel": "Выбор языка"
+    },
+    "hero": {
+      "eyebrow": "Турция и Китай: авто, авиа, море",
+      "title": "Доставка грузов из Турции и Китая под ключ",
+      "subtitle": "BASS CARGO организует надёжные коммерческие и сборные перевозки в Россию, Беларусь, Казахстан, Кыргызстан, страны ЕС и на Балканы. Прозрачные условия, контроль погрузки и выделенная поддержка.",
+      "primaryCta": "Рассчитать доставку",
+      "primaryHref": "#calculator",
+      "secondaryCta": "Связаться (демо)",
+      "secondaryHref": "#contacts",
+      "imageAlt": "Грузовой самолёт BASS CARGO на взлётно-посадочной полосе",
+      "highlights": [
+        "Сборные грузы и полные фуры",
+        "Контроль качества на складе в Стамбуле",
+        "Сопровождение в РФ, СНГ и ЕС"
+      ]
+    },
+    "routes": {
+      "eyebrow": "Ключевые маршруты",
+      "title": "5 направлений доставки из Турции и Китая",
+      "lead": "Подбираем оптимальный транспорт под плотность, категорию и сроки вашей партии.",
+      "ctaLabel": "Запросить расчёт",
+      "items": [
+        {
+          "id": "tr-ru-by",
+          "origin": "Турция",
+          "destination": "Россия и Беларусь",
+          "title": "Из Турции в Россию и Беларусь",
+          "summary": "Регулярные отправки одежды, обуви, тканей, фурнитуры и коммерческих партий со склада в Стамбуле.",
+          "modes": ["Авто", "Авиа"]
+        },
+        {
+          "id": "tr-kz",
+          "origin": "Турция",
+          "destination": "Казахстан",
+          "title": "Из Турции в Казахстан",
+          "summary": "Отлаженные коридоры для оптовых поставок, маркетплейсов и розничных сетей с приёмкой в Алматы и регионах.",
+          "modes": ["Авто", "Авиа"]
+        },
+        {
+          "id": "tr-kg",
+          "origin": "Турция",
+          "destination": "Кыргызстан",
+          "title": "Из Турции в Кыргызстан",
+          "summary": "Быстрая консолидация партий с турецких фабрик и оптовых рынков до Бишкека.",
+          "modes": ["Авто", "Авиа"]
+        },
+        {
+          "id": "tr-eu-balkans",
+          "origin": "Турция",
+          "destination": "ЕС и Балканы",
+          "title": "Из Турции в страны ЕС и на Балканы",
+          "summary": "Прямая доставка по Европе и Балканскому региону (включая Албанию, Македонию и Косово) с соблюдением сроков.",
+          "modes": ["Авто", "Авиа"]
+        },
+        {
+          "id": "cn-ru-by",
+          "origin": "Китай",
+          "destination": "Россия и Беларусь",
+          "title": "Из Китая в Россию и Беларусь",
+          "summary": "Перевозка товаров от китайских производителей: сбалансированные по цене авто и контейнерные морские линии.",
+          "modes": ["Авто", "Море"]
+        }
+      ]
+    },
+    "services": {
+      "eyebrow": "Решения под задачи бизнеса",
+      "title": "Для кого и как мы доставляем",
+      "lead": "Каждое направление выстроено под конкретный формат отправок: от небольших коробок для магазина до полной загрузки.",
+      "segments": [
+        {
+          "title": "Для интернет-магазинов",
+          "text": "Быстрая доставка одежды, обуви, текстиля и техники. Консолидация сборных грузов и информирование на каждом этапе.",
+          "image": "segment-ecommerce"
+        },
+        {
+          "title": "Для оптовых заказов",
+          "text": "Выделенные машины и контейнеры. Погрузка напрямую с фабрик, пересчёт мест и проверка упаковки перед выходом.",
+          "image": "segment-wholesale"
+        },
+        {
+          "title": "Для частных клиентов",
+          "text": "Аккуратная отправка личных вещей, переездов и индивидуальных посылок с бережным отношением к каждой единице груза.",
+          "image": "segment-private"
+        }
+      ],
+      "pillars": [
+        {
+          "title": "Доставка в страны ЕС",
+          "text": "Быстрая и безопасная доставка грузов из Турции в страны Евросоюза с понятным ценообразованием и поддержкой.",
+          "image": "service-eu"
+        },
+        {
+          "title": "РФ, СНГ и Балканы",
+          "text": "Устойчивая логистическая сеть в Россию, Беларусь, Казахстан, Кыргызстан, Албанию, Македонию и Косово.",
+          "image": "service-cis"
+        },
+        {
+          "title": "Комплексный сервис",
+          "text": "Складская консолидация, оформление сопроводительных документов, страхование и выдача груза получателю.",
+          "image": "service-global"
+        }
+      ]
+    },
+    "mission": {
+      "eyebrow": "Философия работы",
+      "title": "Миссия и принципы BASS CARGO",
+      "lead": "Наша главная цель: обеспечивать клиентам точный логистический сервис на самых выгодных и оптимальных условиях.",
+      "missionLabel": "Наша миссия",
+      "missionText": "В предоставляемых нами услугах как внутри страны, так и за рубежом мы стремимся предлагать самые надёжные и эффективные решения, создавать ценность и конкурентные преимущества для наших клиентов, не поступаясь качеством сервиса, фокусируясь на удовлетворённости клиентов и сохраняя завоёванные доверие и уважение.",
+      "visionLabel": "Наше видение",
+      "visionText": "Быть одним из ведущих и надёжных партнёров в управлении международными поставками, предлагая высокое качество логистического сервиса при конкурентной стоимости перевозки.",
+      "imageAlt": "Складской терминал и погрузка паллет BASS CARGO"
+    },
+    "values": {
+      "eyebrow": "Фундамент сервиса",
+      "title": "6 ключевых ценностей",
+      "lead": "Опора каждой отправки, независимо от объёма и маршрута.",
+      "items": [
+        {
+          "icon": "globe",
+          "title": "Международные стандарты сервиса",
+          "text": "Единые требования к приёмке, маркировке и сохранности груза на всех участках маршрута."
+        },
+        {
+          "icon": "heart",
+          "title": "100% фокус на клиенте",
+          "text": "Удовлетворённость клиента и долгосрочное доверие как неизменный принцип ежедневной работы."
+        },
+        {
+          "icon": "target",
+          "title": "Ориентация на решение",
+          "text": "Гибко подбираем маршрут и вид транспорта под сроки, бюджет и специфику товара."
+        },
+        {
+          "icon": "shield",
+          "title": "Прозрачность этапов",
+          "text": "Понятные ставки и честная коммуникация без скрытых условий после погрузки."
+        },
+        {
+          "icon": "cpu",
+          "title": "Технологичные процессы",
+          "text": "Быстрый учёт грузов, оперативная передача статусов и удобный онлайн-расчёт."
+        },
+        {
+          "icon": "leaf",
+          "title": "Устойчивое партнёрство",
+          "text": "Работаем на стабильность регулярных поставок и рост бизнеса наших заказчиков."
+        }
+      ]
+    },
+    "stats": {
+      "eyebrow": "Масштаб в цифрах",
+      "title": "Подтверждённый объём отправок",
+      "items": [
+        { "value": "1500", "suffix": "+", "label": "авиаотправок в месяц" },
+        { "value": "3000", "suffix": "+", "label": "автоотправок в месяц" },
+        { "value": "20", "suffix": "", "label": "лет опыта в логистике" },
+        { "value": "39", "suffix": "", "label": "стран доставки" }
+      ]
+    },
+    "calculatorPlaceholder": {
+      "eyebrow": "Следующий шаг",
+      "title": "Предварительный расчёт доставки",
+      "text": "Укажите маршрут, вес и объём груза, чтобы получить ориентировочную стоимость и сроки. В текущей версии прототипа форма заявки и кнопки мессенджеров работают в демо-режиме без внешних переходов.",
+      "primaryCta": "Перейти к контактам (демо)",
+      "primaryHref": "#contacts",
+      "secondaryCta": "Показать демо-подсказку",
+      "demoNotice": "Демо-режим прототипа: интерактивный калькулятор ставок и демо-форма заявки подключаются следующим этапом, внешние контакты отключены."
+    },
+    "contacts": {
+      "eyebrow": "Офисы и связь",
+      "title": "Контакты BASS CARGO (демо-заглушки)",
+      "lead": "Главный офис приёмки в Стамбуле. Телефоны, почта и кнопки мессенджеров в этом прототипе заменены на безопасные демо-заглушки.",
+      "istanbulLabel": "Главный офис в Стамбуле",
+      "istanbulAddress": "Küçük Langa Caddesi, Avrupa Pazarı C Blok No:14, Aksaray, Fatih, Istanbul",
+      "mapShowLabel": "Показать карту Стамбула",
+      "mapHideLabel": "Скрыть карту",
+      "mapLat": "41.0068383394371",
+      "mapLng": "28.94754306827658",
+      "channelsLabel": "Демо-каналы связи",
+      "whatsappLabel": "WhatsApp (заглушка)",
+      "telegramLabel": "Telegram (заглушка)",
+      "demoReply": "Демо-заглушка: в публичном прототипе переходы во внешние мессенджеры и реальные номера отключены.",
+      "emailLabel": "Электронная почта (заглушка)",
+      "emailValue": "demo@example.com",
+      "phonesLabel": "Телефоны офисов (заглушки)",
+      "phones": [
+        { "city": "Стамбул", "value": "+90 (555) 000-00-01 [DEMO]" },
+        { "city": "Москва", "value": "+7 (900) 000-00-02 [DEMO]" },
+        { "city": "Алматы", "value": "+7 (700) 000-00-03 [DEMO]" }
+      ]
+    },
+    "footer": {
+      "copyright": "BASS CARGO. Прототип главной страницы.",
+      "note": "Будем рады рассчитать ваш запрос."
+    }
+  },
+  "tr": {
+    "seo": {
+      "title": "Türkiye ve Çin'den Kargo Taşımacılığı | BASS CARGO",
+      "description": "BASS CARGO ile Türkiye ve Çin'den Rusya, Belarus, Kazakistan, Kırgızistan, AB ülkeleri ve Balkanlar'a karayolu, havayolu ve denizyolu uluslararası kargo taşımacılığı."
+    },
+    "brand": {
+      "name": "BASS CARGO",
+      "tagline": "Türkiye ve Çin'den uluslararası lojistik"
+    },
+    "header": {
+      "nav": [
+        { "label": "Rotalar", "href": "#routes" },
+        { "label": "Hizmetler", "href": "#services" },
+        { "label": "Misyon ve Değerler", "href": "#mission" },
+        { "label": "Hesaplama", "href": "#calculator" },
+        { "label": "İletişim", "href": "#contacts" }
+      ],
+      "ctaLabel": "Fiyat Al",
+      "ctaHref": "#calculator",
+      "menuLabel": "Menü",
+      "localeLabel": "Dil seçimi"
+    },
+    "hero": {
+      "eyebrow": "Türkiye ve Çin: kara, hava, deniz",
+      "title": "Türkiye ve Çin'den anahtar teslim kargo taşımacılığı",
+      "subtitle": "BASS CARGO; Rusya, Belarus, Kazakistan, Kırgızistan, AB ülkeleri ve Balkanlar'a güvenilir ticari ve parsiyel lojistik çözümleri sunar.",
+      "primaryCta": "Teklif Al",
+      "primaryHref": "#calculator",
+      "secondaryCta": "İletişim (demo)",
+      "secondaryHref": "#contacts",
+      "imageAlt": "Pistte BASS CARGO kargo uçağı",
+      "highlights": [
+        "Parsiyel ve komple tır taşımacılığı",
+        "İstanbul depoda kalite kontrol",
+        "Rusya, BDT ve AB hatlarında kesintisiz teslimat"
+      ]
+    },
+    "routes": {
+      "eyebrow": "Ana hatlar",
+      "title": "Türkiye ve Çin'den 5 temel teslimat rotası",
+      "lead": "Yükünüzün yoğunluğuna, ürün grubuna ve teslim süresine göre en uygun taşıma modunu seçiyoruz.",
+      "ctaLabel": "Fiyat sor",
+      "items": [
+        {
+          "id": "tr-ru-by",
+          "origin": "Türkiye",
+          "destination": "Rusya ve Belarus",
+          "title": "Türkiye'den Rusya ve Belarus'a",
+          "summary": "İstanbul depomuzdan tekstil, ayakkabı, kumaş, aksesuar ve ticari yüklerin düzenli sevkiyatı.",
+          "modes": ["Karayolu", "Havayolu"]
+        },
+        {
+          "id": "tr-kz",
+          "origin": "Türkiye",
+          "destination": "Kazakistan",
+          "title": "Türkiye'den Kazakistan'a",
+          "summary": "Toptan tedarikler ve e-ticaret sevkiyatları için Almatı ve bölge merkezlerine planlı teslimat.",
+          "modes": ["Karayolu", "Havayolu"]
+        },
+        {
+          "id": "tr-kg",
+          "origin": "Türkiye",
+          "destination": "Kırgızistan",
+          "title": "Türkiye'den Kırgızistan'a",
+          "summary": "Üreticilerden ve toptan pazarlardan Bişkek'e hızlı konsolidasyon ve güvenli teslimat.",
+          "modes": ["Karayolu", "Havayolu"]
+        },
+        {
+          "id": "tr-eu-balkans",
+          "origin": "Türkiye",
+          "destination": "AB ve Balkanlar",
+          "title": "Türkiye'den AB ve Balkanlar'a",
+          "summary": "Avrupa Birliği ülkeleri ile Arnavutluk, Makedonya ve Kosova dahil Balkanlar'a zamanında teslimat.",
+          "modes": ["Karayolu", "Havayolu"]
+        },
+        {
+          "id": "cn-ru-by",
+          "origin": "Çin",
+          "destination": "Rusya ve Belarus",
+          "title": "Çin'den Rusya ve Belarus'a",
+          "summary": "Çinli üreticilerden dengeli maliyetli karayolu ve konteyner denizyolu taşımacılığı.",
+          "modes": ["Karayolu", "Denizyolu"]
+        }
+      ]
+    },
+    "services": {
+      "eyebrow": "İhtiyaca özel çözümler",
+      "title": "Kimler için ve nasıl taşıyoruz",
+      "lead": "En temel amacımız, müşterilerimize en doğru hizmeti, en uygun ve optimum şartlarla sağlamaktır.",
+      "segments": [
+        {
+          "title": "E-ticaret mağazaları için",
+          "text": "Giyim, ayakkabı, tekstil ve elektronik ürünlerde hızlı parsiyel sevkiyat ve süreç takibi.",
+          "image": "segment-ecommerce"
+        },
+        {
+          "title": "Toptan siparişler için",
+          "text": "Komple tır ve konteyner organizasyonu. Fabrika yüklemesi, adet kontrolü ve paket denetimi.",
+          "image": "segment-wholesale"
+        },
+        {
+          "title": "Bireysel gönderiler için",
+          "text": "Kişisel eşya, taşınma ve özel kolilerde her parçaya özen gösteren güvenli teslimat.",
+          "image": "segment-private"
+        }
+      ],
+      "pillars": [
+        {
+          "title": "AB ülkelerine teslimat",
+          "text": "Türkiye'den tüm Avrupa Birliği ülkelerine şeffaf fiyatlandırma ve özel müşteri desteği ile hızlı taşıma.",
+          "image": "service-eu"
+        },
+        {
+          "title": "Rusya, BDT ve Balkanlar",
+          "text": "Rusya, Belarus, Kazakistan, Kırgızistan, Arnavutluk, Makedonya ve Kosova'ya güçlü lojistik ağı.",
+          "image": "service-cis"
+        },
+        {
+          "title": "Küresel kargo çözümleri",
+          "text": "Depolama, konsolidasyon, evrak süreçleri ve alıcıya kadar uçtan uca lojistik yönetimi.",
+          "image": "service-global"
+        }
+      ]
+    },
+    "mission": {
+      "eyebrow": "Çalışma felsefemiz",
+      "title": "BASS CARGO Misyon ve Vizyonu",
+      "lead": "Size üstün hizmet kalitesini rakipsiz taşıma maliyetleriyle sunuyoruz.",
+      "missionLabel": "Misyonumuz",
+      "missionText": "Yurtiçi ve yurtdışında sunmuş olduğumuz hizmetlerde, en güvenilir ve en verimli çözümler sunmak, müşterilerimiz için değer ve farklılık yaratmak, hizmet kalitemizden ödün vermeyerek müşteri memnuniyetine odaklanarak, kazandığımız güvenilirlik ve saygınlığı devam ettirmektir.",
+      "visionLabel": "Vizyonumuz",
+      "visionText": "Dünyanın önde gelen Tedarik Zinciri Yönetimi Şirketlerinden biri olmak.",
+      "imageAlt": "BASS CARGO lojistik deposu ve palet yükleme alanı"
+    },
+    "values": {
+      "eyebrow": "Temel değerler",
+      "title": "6 Temel Değerimiz",
+      "lead": "Her gönderide kalite ve güvenin yapı taşları.",
+      "items": [
+        {
+          "icon": "globe",
+          "title": "Uluslararası Standartlarda Hizmet Üretmek",
+          "text": "Teslim alma, etiketleme ve sevkiyatın her aşamasında uluslararası kalite standartları."
+        },
+        {
+          "icon": "heart",
+          "title": "Müşteri Memnuniyeti",
+          "text": "%100 müşteri memnuniyetini değişmez çalışma ilkemiz olarak benimsiyoruz."
+        },
+        {
+          "icon": "target",
+          "title": "Çözüm Odaklılık",
+          "text": "Yükün türüne, bütçeye ve teslim süresine göre en verimli rotayı oluşturuyoruz."
+        },
+        {
+          "icon": "shield",
+          "title": "Şeffaflık",
+          "text": "İlk tekliften teslimata kadar açık maliyetler ve net bilgilendirme."
+        },
+        {
+          "icon": "cpu",
+          "title": "Teknolojik Olmak",
+          "text": "Modern stok takibi, hızlı durum bildirimi ve pratik online ön hesaplama."
+        },
+        {
+          "icon": "leaf",
+          "title": "Sürdürülebilirlik",
+          "text": "Müşterilerimizle uzun soluklu, güvene dayalı ve istikrarlı iş ortaklığı."
+        }
+      ]
+    },
+    "stats": {
+      "eyebrow": "Rakamlarla ölçek",
+      "title": "Kanıtlanmış sevkiyat hacmi",
+      "items": [
+        { "value": "1500", "suffix": "+", "label": "aylık hava kargo gönderisi" },
+        { "value": "3000", "suffix": "+", "label": "aylık kara kargo gönderisi" },
+        { "value": "20", "suffix": "", "label": "yıllık lojistik deneyimi" },
+        { "value": "39", "suffix": "", "label": "ülkeye teslimat" }
+      ]
+    },
+    "calculatorPlaceholder": {
+      "eyebrow": "Değerli talepleriniz",
+      "title": "Ön kargo hesaplama",
+      "text": "Rota, ağırlık ve hacim bilgilerine göre tahmini süre ve maliyet aralığını görün. Bu prototip sürümünde form ve mesajlaşma butonları harici bağlantı olmadan demo modunda çalışır.",
+      "primaryCta": "İletişim bölümüne git (demo)",
+      "primaryHref": "#contacts",
+      "secondaryCta": "Demo bilgisini göster",
+      "demoNotice": "Prototip demo modu: etkileşimli navlun hesaplayıcı ve demo talep formu bir sonraki aşamada eklenir, harici numaralar devre dışıdır."
+    },
+    "contacts": {
+      "eyebrow": "Ofisler ve iletişim",
+      "title": "BASS CARGO İletişim (demo yer tutucular)",
+      "lead": "İstanbul ana kabul ofisimiz. Bu prototipte telefonlar, e-posta ve mesajlaşma bağlantıları güvenli demo yer tutucularla değiştirilmiştir.",
+      "istanbulLabel": "İstanbul Merkez Ofis",
+      "istanbulAddress": "Küçük Langa Caddesi, Avrupa Pazarı C Blok No:14, Aksaray, Fatih, Istanbul",
+      "mapShowLabel": "İstanbul haritasını göster",
+      "mapHideLabel": "Haritayı gizle",
+      "mapLat": "41.0068383394371",
+      "mapLng": "28.94754306827658",
+      "channelsLabel": "Demo iletişim kanalları",
+      "whatsappLabel": "WhatsApp (yer tutucu)",
+      "telegramLabel": "Telegram (yer tutucu)",
+      "demoReply": "Demo yer tutucu: genel prototipte harici mesajlaşma bağlantıları ve gerçek numaralar kapalıdır.",
+      "emailLabel": "E-posta (yer tutucu)",
+      "emailValue": "demo@example.com",
+      "phonesLabel": "Ofis telefonları (yer tutucu)",
+      "phones": [
+        { "city": "İstanbul", "value": "+90 (555) 000-00-01 [DEMO]" },
+        { "city": "Moskova", "value": "+7 (900) 000-00-02 [DEMO]" },
+        { "city": "Almatı", "value": "+7 (700) 000-00-03 [DEMO]" }
+      ]
+    },
+    "footer": {
+      "copyright": "BASS CARGO. Ana sayfa prototipi.",
+      "note": "Değerli taleplerinizi bekleriz."
+    }
+  },
+  "kk": {
+    "seo": {
+      "title": "Түркия мен Қытайдан жүк жеткізу | BASS CARGO",
+      "description": "BASS CARGO Түркия мен Қытайдан Қазақстан, Ресей, Беларусь, Қырғызстан, ЕО және Балқан елдеріне авто, әуе және теңіз арқылы халықаралық карго жеткізеді."
+    },
+    "brand": {
+      "name": "BASS CARGO",
+      "tagline": "Түркия мен Қытайдан халықаралық логистика"
+    },
+    "header": {
+      "nav": [
+        { "label": "Бағыттар", "href": "#routes" },
+        { "label": "Қызметтер", "href": "#services" },
+        { "label": "Миссия және құндылықтар", "href": "#mission" },
+        { "label": "Есептеу", "href": "#calculator" },
+        { "label": "Байланыс", "href": "#contacts" }
+      ],
+      "ctaLabel": "Бағасын білу",
+      "ctaHref": "#calculator",
+      "menuLabel": "Мәзір",
+      "localeLabel": "Тілді таңдау"
+    },
+    "hero": {
+      "eyebrow": "Түркия мен Қытай: авто, әуе, теңіз",
+      "title": "Түркия мен Қытайдан кілт тапсырумен жүк жеткізу",
+      "subtitle": "BASS CARGO Қазақстан, Ресей, Беларусь, Қырғызстан, ЕО және Балқан елдеріне сенімді коммерциялық және құрама жүк тасымалын ұйымдастырады.",
+      "primaryCta": "Жеткізуді есептеу",
+      "primaryHref": "#calculator",
+      "secondaryCta": "Байланысу (демо)",
+      "secondaryHref": "#contacts",
+      "imageAlt": "Ұшу-қону жолағындағы BASS CARGO жүк ұшағы",
+      "highlights": [
+        "Құрама жүктер және толық фуралар",
+        "Ыстанбұл қоймасында сапа бақылауы",
+        "Қазақстан, ТМД және ЕО бағыттары"
+      ]
+    },
+    "routes": {
+      "eyebrow": "Негізгі бағыттар",
+      "title": "Түркия мен Қытайдан 5 жеткізу бағыты",
+      "lead": "Жүктің тығыздығы мен мерзіміне сай тиімді көлік түрін таңдаймыз.",
+      "ctaLabel": "Есептеуді сұрау",
+      "items": [
+        {
+          "id": "tr-ru-by",
+          "origin": "Түркия",
+          "destination": "Ресей және Беларусь",
+          "title": "Түркиядан Ресей мен Беларуське",
+          "summary": "Ыстанбұл қоймасынан киім, аяқ киім, мата және коммерциялық партияларды тұрақты жөнелту.",
+          "modes": ["Авто", "Әуе"]
+        },
+        {
+          "id": "tr-kz",
+          "origin": "Түркия",
+          "destination": "Қазақстан",
+          "title": "Түркиядан Қазақстанға",
+          "summary": "Алматы мен өңірлерде қабылдайтын көтерме жеткізілімдер мен маркетплейстерге арналған тұрақты желілер.",
+          "modes": ["Авто", "Әуе"]
+        },
+        {
+          "id": "tr-kg",
+          "origin": "Түркия",
+          "destination": "Қырғызстан",
+          "title": "Түркиядан Қырғызстанға",
+          "summary": "Түрік фабрикалары мен көтерме нарықтарынан Бішкекке жылдам шоғырландыру және жеткізу.",
+          "modes": ["Авто", "Әуе"]
+        },
+        {
+          "id": "tr-eu-balkans",
+          "origin": "Түркия",
+          "destination": "ЕО және Балқан",
+          "title": "Түркиядан ЕО және Балқан елдеріне",
+          "summary": "Еуропа одағы мен Балқан өңіріне (Албания, Македония, Косовоны қоса) уақытылы жеткізу.",
+          "modes": ["Авто", "Әуе"]
+        },
+        {
+          "id": "cn-ru-by",
+          "origin": "Қытай",
+          "destination": "Ресей және Беларусь",
+          "title": "Қытайдан Ресей мен Беларуське",
+          "summary": "Қытай өндірушілерінен тиімді авто және теңіз контейнерлік желілері арқылы тасымалдау.",
+          "modes": ["Авто", "Теңіз"]
+        }
+      ]
+    },
+    "services": {
+      "eyebrow": "Бизнес міндеттеріне шешімдер",
+      "title": "Кімге және қалай жеткіземіз",
+      "lead": "Басты мақсатымыз: клиенттерге ең тиімді әрі оңтайлы шарттармен нақты логистикалық қызмет көрсету.",
+      "segments": [
+        {
+          "title": "Интернет-дүкендер үшін",
+          "text": "Киім, аяқ киім және техниканы жылдам жеткізу. Құрама жүктер және әр кезеңде хабардар ету.",
+          "image": "segment-ecommerce"
+        },
+        {
+          "title": "Көтерме тапсырыстар үшін",
+          "text": "Толық автокөліктер мен контейнерлер. Фабрикадан тиеу, санын тексеру және қаптама бақылауы.",
+          "image": "segment-wholesale"
+        },
+        {
+          "title": "Жеке клиенттер үшін",
+          "text": "Жеке заттар мен сәлемдемелерді әр бөлшегіне ұқыптылықпен қарай отырып жеткізу.",
+          "image": "segment-private"
+        }
+      ],
+      "pillars": [
+        {
+          "title": "ЕО елдеріне жеткізу",
+          "text": "Түркиядан Еуроодақ елдеріне ашық тарифтермен және арнайы қолдаумен жылдам тасымалдау.",
+          "image": "service-eu"
+        },
+        {
+          "title": "ТМД және Балқан бағыттары",
+          "text": "Қазақстан, Ресей, Беларусь, Қырғызстан, Албания, Македония және Косовоға сенімді желі.",
+          "image": "service-cis"
+        },
+        {
+          "title": "Кешенді логистика",
+          "text": "Қоймада біріктіру, ілеспе құжаттарды рәсімдеу және алушыға дейін жеткізу.",
+          "image": "service-global"
+        }
+      ]
+    },
+    "mission": {
+      "eyebrow": "Жұмыс философиясы",
+      "title": "BASS CARGO миссиясы мен пайымы",
+      "lead": "Біз жоғары қызмет сапасын бәсекеге қабілетті тасымалдау құнымен ұсынамыз.",
+      "missionLabel": "Біздің миссиямыз",
+      "missionText": "Ел ішінде де, шетелде де көрсететін қызметтерімізде ең сенімді әрі тиімді шешімдер ұсыну, қызмет сапасынан айнымай клиенттердің қанағаттануына назар аудара отырып, клиенттеріміз үшін құндылық пен артықшылық жасау және қол жеткізген сенім мен құрметті сақтау.",
+      "visionLabel": "Біздің пайымымыз",
+      "visionText": "Халықаралық жеткізу тізбегін басқарудағы жетекші әрі сенімді серіктестердің бірі болу.",
+      "imageAlt": "BASS CARGO қойма терминалы және паллет тиеу"
+    },
+    "values": {
+      "eyebrow": "Қызмет негізі",
+      "title": "6 негізгі құндылығымыз",
+      "lead": "Көлемі мен бағытына қарамастан әр жөнелтілімнің тірегі.",
+      "items": [
+        {
+          "icon": "globe",
+          "title": "Халықаралық стандарттар",
+          "text": "Жүкті қабылдау, таңбалау және сақтауда барлық кезеңде бірыңғай талаптар."
+        },
+        {
+          "icon": "heart",
+          "title": "Клиенттердің қанағаттануы",
+          "text": "100% клиент қанағаттануы және ұзақ мерзімді сенім біздің тұрақты қағидамыз."
+        },
+        {
+          "icon": "target",
+          "title": "Шешімге бағдарлану",
+          "text": "Жүк түріне, бюджетке және мерзімге сай оңтайлы бағытты таңдаймыз."
+        },
+        {
+          "icon": "shield",
+          "title": "Ашықтық",
+          "text": "Алғашқы есептен жеткізуге дейін түсінікті шарттар мен нақты ақпарат."
+        },
+        {
+          "icon": "cpu",
+          "title": "Технологиялық тәсіл",
+          "text": "Заманауи есеп жүргізу, жылдам мәртебе беру және ыңғайлы онлайн-есептеу."
+        },
+        {
+          "icon": "leaf",
+          "title": "Тұрақтылық",
+          "text": "Клиенттер бизнесінің өсуіне бағытталған ұзақ мерзімді және тұрақты серіктестік."
+        }
+      ]
+    },
+    "stats": {
+      "eyebrow": "Сандардағы ауқым",
+      "title": "Расталған жөнелтім көлемі",
+      "items": [
+        { "value": "1500", "suffix": "+", "label": "айына әуе жөнелтімі" },
+        { "value": "3000", "suffix": "+", "label": "айына авто жөнелтімі" },
+        { "value": "20", "suffix": "", "label": "жыл логистикадағы тәжірибе" },
+        { "value": "39", "suffix": "", "label": "жеткізу елі" }
+      ]
+    },
+    "calculatorPlaceholder": {
+      "eyebrow": "Келесі қадам",
+      "title": "Жеткізудің алдын ала есебі",
+      "text": "Бағдар, салмақ және көлем бойынша болжамды мерзім мен бағаны біліңіз. Осы прототипте форма мен мессенджер түймелері сыртқы ауысуларсыз демо-режимде жұмыс істейді.",
+      "primaryCta": "Байланыс бөліміне өту (демо)",
+      "primaryHref": "#contacts",
+      "secondaryCta": "Демо-түсіндірмені көрсету",
+      "demoNotice": "Прототиптің демо-режимі: интерактивті тариф калькуляторы мен демо-өтінім формасы келесі кезеңде қосылады."
+    },
+    "contacts": {
+      "eyebrow": "Кеңселер және байланыс",
+      "title": "BASS CARGO байланыстары (демо үлгілер)",
+      "lead": "Ыстанбұлдағы негізгі қабылдау кеңсесі. Осы прототипте телефондар, пошта және мессенджер түймелері қауіпсіз демо-үлгілермен алмастырылған.",
+      "istanbulLabel": "Ыстанбұлдағы бас кеңсе",
+      "istanbulAddress": "Küçük Langa Caddesi, Avrupa Pazarı C Blok No:14, Aksaray, Fatih, Istanbul",
+      "mapShowLabel": "Ыстанбұл картасын көрсету",
+      "mapHideLabel": "Картаны жасыру",
+      "mapLat": "41.0068383394371",
+      "mapLng": "28.94754306827658",
+      "channelsLabel": "Демо байланыс арналары",
+      "whatsappLabel": "WhatsApp (үлгі)",
+      "telegramLabel": "Telegram (үлгі)",
+      "demoReply": "Демо-үлгі: жалпыға қолжетімді прототипте сыртқы мессенджерлер мен нақты нөмірлер өшірілген.",
+      "emailLabel": "Электрондық пошта (үлгі)",
+      "emailValue": "demo@example.com",
+      "phonesLabel": "Кеңсе телефондары (үлгілер)",
+      "phones": [
+        { "city": "Ыстанбұл", "value": "+90 (555) 000-00-01 [DEMO]" },
+        { "city": "Мәскеу", "value": "+7 (900) 000-00-02 [DEMO]" },
+        { "city": "Алматы", "value": "+7 (700) 000-00-03 [DEMO]" }
+      ]
+    },
+    "footer": {
+      "copyright": "BASS CARGO. Басты бет прототипі.",
+      "note": "Сұранысыңызды есептеуге қуаныштымыз."
+    }
+  },
+  "en": {
+    "seo": {
+      "title": "Cargo Delivery from Turkey and China | BASS CARGO",
+      "description": "BASS CARGO delivers commercial and consolidated freight from Turkey and China to Russia, Belarus, Kazakhstan, Kyrgyzstan, the EU and the Balkans by road, air and sea."
+    },
+    "brand": {
+      "name": "BASS CARGO",
+      "tagline": "International logistics from Turkey and China"
+    },
+    "header": {
+      "nav": [
+        { "label": "Routes", "href": "#routes" },
+        { "label": "Services", "href": "#services" },
+        { "label": "Mission & Values", "href": "#mission" },
+        { "label": "Estimate", "href": "#calculator" },
+        { "label": "Contacts", "href": "#contacts" }
+      ],
+      "ctaLabel": "Get a Quote",
+      "ctaHref": "#calculator",
+      "menuLabel": "Menu",
+      "localeLabel": "Language selector"
+    },
+    "hero": {
+      "eyebrow": "Turkey & China: road, air, sea",
+      "title": "Turnkey cargo delivery from Turkey and China",
+      "subtitle": "BASS CARGO provides reliable commercial and consolidated shipping to Russia, Belarus, Kazakhstan, Kyrgyzstan, the EU and the Balkans with clear terms and dedicated support.",
+      "primaryCta": "Calculate Shipping",
+      "primaryHref": "#calculator",
+      "secondaryCta": "Contacts (demo)",
+      "secondaryHref": "#contacts",
+      "imageAlt": "BASS CARGO freight aircraft on the runway",
+      "highlights": [
+        "Consolidated LTL and full truckloads",
+        "Warehouse inspection in Istanbul",
+        "Coverage across CIS, Russia and the EU"
+      ]
+    },
+    "routes": {
+      "eyebrow": "Core corridors",
+      "title": "5 shipping routes from Turkey and China",
+      "lead": "We match transport mode to your cargo density, product category, and target transit time.",
+      "ctaLabel": "Request estimate",
+      "items": [
+        {
+          "id": "tr-ru-by",
+          "origin": "Turkey",
+          "destination": "Russia & Belarus",
+          "title": "From Turkey to Russia & Belarus",
+          "summary": "Scheduled shipments of apparel, footwear, fabrics, hardware, and commercial stock from our Istanbul hub.",
+          "modes": ["Road", "Air"]
+        },
+        {
+          "id": "tr-kz",
+          "origin": "Turkey",
+          "destination": "Kazakhstan",
+          "title": "From Turkey to Kazakhstan",
+          "summary": "Streamlined corridors for wholesale buyers, marketplaces, and retail chains with delivery to Almaty and regions.",
+          "modes": ["Road", "Air"]
+        },
+        {
+          "id": "tr-kg",
+          "origin": "Turkey",
+          "destination": "Kyrgyzstan",
+          "title": "From Turkey to Kyrgyzstan",
+          "summary": "Fast consolidation from Turkish factories and wholesale districts straight to Bishkek.",
+          "modes": ["Road", "Air"]
+        },
+        {
+          "id": "tr-eu-balkans",
+          "origin": "Turkey",
+          "destination": "EU & Balkans",
+          "title": "From Turkey to the EU & Balkans",
+          "summary": "Direct road and air shipping across the European Union and the Balkans, including Albania, North Macedonia, and Kosovo.",
+          "modes": ["Road", "Air"]
+        },
+        {
+          "id": "cn-ru-by",
+          "origin": "China",
+          "destination": "Russia & Belarus",
+          "title": "From China to Russia & Belarus",
+          "summary": "Direct sourcing logistics from Chinese manufacturers with cost-balanced road and sea container lines.",
+          "modes": ["Road", "Sea"]
+        }
+      ]
+    },
+    "services": {
+      "eyebrow": "Tailored freight solutions",
+      "title": "Who we serve and how we ship",
+      "lead": "Our core goal is to provide clients with the right logistics service under the most optimal and competitive terms.",
+      "segments": [
+        {
+          "title": "For online stores",
+          "text": "Fast delivery of apparel, footwear, textiles, and electronics with parcel consolidation and status updates.",
+          "image": "segment-ecommerce"
+        },
+        {
+          "title": "For wholesale orders",
+          "text": "Dedicated full trucks and sea containers. Factory pickup, piece count verification, and packaging checks.",
+          "image": "segment-wholesale"
+        },
+        {
+          "title": "For private shipments",
+          "text": "Careful handling of personal belongings, relocations, and individual parcels from pickup to handover.",
+          "image": "segment-private"
+        }
+      ],
+      "pillars": [
+        {
+          "title": "Delivery to EU countries",
+          "text": "Fast and secure cargo transport from Turkey across the European Union with transparent rates and support.",
+          "image": "service-eu"
+        },
+        {
+          "title": "Russia, CIS & Balkans",
+          "text": "Dependable logistics network covering Russia, Belarus, Kazakhstan, Kyrgyzstan, Albania, Macedonia, and Kosovo.",
+          "image": "service-cis"
+        },
+        {
+          "title": "End-to-end cargo handling",
+          "text": "Warehouse consolidation, shipping documentation, cargo insurance, and coordinated final delivery.",
+          "image": "service-global"
+        }
+      ]
+    },
+    "mission": {
+      "eyebrow": "Our philosophy",
+      "title": "BASS CARGO Mission & Vision",
+      "lead": "Delivering superior service quality at competitive shipping rates.",
+      "missionLabel": "Our Mission",
+      "missionText": "In the services we provide both domestically and internationally, we strive to deliver the most reliable and efficient solutions, create lasting value and differentiation for our clients without compromising service quality, focus on customer satisfaction, and uphold the trust and respect we have earned.",
+      "visionLabel": "Our Vision",
+      "visionText": "To be one of the leading and most trusted partners in international supply chain management.",
+      "imageAlt": "BASS CARGO warehouse terminal and pallet loading"
+    },
+    "values": {
+      "eyebrow": "Core values",
+      "title": "6 Core Values",
+      "lead": "The principles guiding every shipment regardless of size or corridor.",
+      "items": [
+        {
+          "icon": "globe",
+          "title": "International Service Standards",
+          "text": "Consistent procedures for intake, labeling, and cargo protection across every route."
+        },
+        {
+          "icon": "heart",
+          "title": "Customer Satisfaction",
+          "text": "100% focus on client satisfaction and long-term trust as our daily standard."
+        },
+        {
+          "icon": "target",
+          "title": "Solution-Oriented Approach",
+          "text": "We match route and mode to your cargo profile, schedule, and target budget."
+        },
+        {
+          "icon": "shield",
+          "title": "Transparency",
+          "text": "Clear pricing and honest communication from initial quote to delivery."
+        },
+        {
+          "icon": "cpu",
+          "title": "Technology-Driven",
+          "text": "Structured inventory tracking, prompt updates, and instant online freight estimates."
+        },
+        {
+          "icon": "leaf",
+          "title": "Sustainability",
+          "text": "Building resilient, long-term supply partnerships that grow alongside your business."
+        }
+      ]
+    },
+    "stats": {
+      "eyebrow": "Scale in numbers",
+      "title": "Verified monthly volume",
+      "items": [
+        { "value": "1500", "suffix": "+", "label": "air shipments per month" },
+        { "value": "3000", "suffix": "+", "label": "road shipments per month" },
+        { "value": "20", "suffix": "", "label": "years in logistics" },
+        { "value": "39", "suffix": "", "label": "destination countries" }
+      ]
+    },
+    "calculatorPlaceholder": {
+      "eyebrow": "Next step",
+      "title": "Preliminary freight estimate",
+      "text": "Select your route, transport mode, weight, and volume to preview transit times and rates. In this prototype release, enquiry actions and messenger buttons run in demo mode with no external redirects.",
+      "primaryCta": "Jump to contacts (demo)",
+      "primaryHref": "#contacts",
+      "secondaryCta": "Show demo notice",
+      "demoNotice": "Prototype demo mode: the interactive rate calculator and demo enquiry form arrive in the next slice; external contacts are disabled."
+    },
+    "contacts": {
+      "eyebrow": "Offices & contact",
+      "title": "BASS CARGO Contacts (demo placeholders)",
+      "lead": "Main receiving hub in Istanbul. Phone numbers, email, and messenger buttons in this prototype use safe demo placeholders.",
+      "istanbulLabel": "Istanbul Head Office",
+      "istanbulAddress": "Küçük Langa Caddesi, Avrupa Pazarı C Blok No:14, Aksaray, Fatih, Istanbul",
+      "mapShowLabel": "Show Istanbul map",
+      "mapHideLabel": "Hide map",
+      "mapLat": "41.0068383394371",
+      "mapLng": "28.94754306827658",
+      "channelsLabel": "Demo contact channels",
+      "whatsappLabel": "WhatsApp (placeholder)",
+      "telegramLabel": "Telegram (placeholder)",
+      "demoReply": "Demo placeholder: external messenger redirects and live phone numbers are disabled in this public prototype.",
+      "emailLabel": "Email (placeholder)",
+      "emailValue": "demo@example.com",
+      "phonesLabel": "Office phones (placeholders)",
+      "phones": [
+        { "city": "Istanbul", "value": "+90 (555) 000-00-01 [DEMO]" },
+        { "city": "Moscow", "value": "+7 (900) 000-00-02 [DEMO]" },
+        { "city": "Almaty", "value": "+7 (700) 000-00-03 [DEMO]" }
+      ]
+    },
+    "footer": {
+      "copyright": "BASS CARGO. Homepage prototype.",
+      "note": "We look forward to estimating your shipment."
+    }
+  }
+}
