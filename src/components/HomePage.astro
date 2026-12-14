@@ -97,7 +97,7 @@ const serviceColumns = [
 
       <div class="header-actions">
         <details class="lang-dropdown" data-lang-dropdown>
-          <summary class="lang-trigger" aria-label={page.header.localeLabel}>
+          <summary class="lang-trigger" aria-label={`${page.locale.toUpperCase()}: ${page.header.localeLabel}`}>
             <LocaleFlag locale={page.locale} />
             <span class="lang-trigger-code">{page.locale.toUpperCase()}</span>
             <svg class="lang-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
@@ -163,12 +163,11 @@ const serviceColumns = [
         />
         <video
           class="hero-video"
-          autoplay
           muted
           loop
           playsinline
-          preload="auto"
-          poster="/images/hero-plane.webp"
+          preload="none"
+          data-hero-video
           aria-hidden="true"
         >
           <source src="/videos/hero-bg.webm" type="video/webm" />

@@ -8,11 +8,19 @@
   const smoothScrollEnabled = !reducedMotion && finePointer;
   if (smoothScrollEnabled) root.classList.add('js-smooth-scroll');
 
-  let currentScrollY = window.scrollY;
-  let targetScrollY = window.scrollY;
-  let lastProgrammaticY = Math.round(window.scrollY);
+  let currentScrollY = 0;
+  let targetScrollY = 0;
+  let lastProgrammaticY = 0;
   let inertiaRaf = 0;
   let lastInertiaTs = 0;
+
+  if (smoothScrollEnabled) {
+    requestAnimationFrame(() => {
+      currentScrollY = window.scrollY;
+      targetScrollY = window.scrollY;
+      lastProgrammaticY = Math.round(window.scrollY);
+    });
+  }
 
   const getMaxScroll = () => Math.max(0, root.scrollHeight - window.innerHeight);
   const clampScroll = (val) => Math.max(0, Math.min(getMaxScroll(), val));
@@ -404,21 +412,24 @@
         applySpringFrame();
       }
 
-      // 3. Sticky Stacking Route Cards: scale down buried cards, update HUD counter & mini map segments
+      // 3. Sticky Stacking Route Cards: batch DOM reads before writes to avoid forced reflow
       const visibleCards = stackCards.filter((c) => !c.hasAttribute('hidden'));
+      const isDesktop = window.innerWidth >= 960;
+      const cardTops = visibleCards.map((card) => card.getBoundingClientRect().top);
       let currentIdx = 0;
-      visibleCards.forEach((card, i) => {
-        const nextCard = visibleCards[i + 1];
-        const rect = card.getBoundingClientRect();
-        if (rect.top <= 220) currentIdx = i;
-        if (nextCard && window.innerWidth >= 960) {
-          const nextRect = nextCard.getBoundingClientRect();
-          const overlap = Math.min(1, Math.max(0, 1 - (nextRect.top - rect.top) / 340));
-          card.style.setProperty('--stack-scale', (1 - overlap * 0.042).toFixed(4));
-        } else {
-          card.style.setProperty('--stack-scale', '1');
-        }
+      cardTops.forEach((top, i) => {
+        if (top <= 220) currentIdx = i;
       });
+      if (isDesktop) {
+        visibleCards.forEach((card, i) => {
+          if (i + 1 < visibleCards.length) {
+            const overlap = Math.min(1, Math.max(0, 1 - (cardTops[i + 1] - cardTops[i]) / 340));
+            card.style.setProperty('--stack-scale', (1 - overlap * 0.042).toFixed(4));
+          } else {
+            card.style.setProperty('--stack-scale', '1');
+          }
+        });
+      }
       if (visibleCards[currentIdx]) {
         const activeCard = visibleCards[currentIdx];
         if (activeRouteNum) activeRouteNum.textContent = `0${currentIdx + 1}`;
@@ -429,7 +440,7 @@
       }
 
       // 4. Multi-Speed Column Parallax in Services
-      if (servicesStage && window.innerWidth >= 960) {
+      if (servicesStage && isDesktop) {
         const sRect = servicesStage.getBoundingClientRect();
         if (sRect.bottom > -120 && sRect.top < vh + 120) {
           const progressRatio = (vh / 2 - (sRect.top + sRect.height / 2)) / (vh * 0.85);
@@ -440,10 +451,11 @@
         }
       }
 
-      // 5. Inner Photo Window Parallax
-      for (const { win, media } of parallaxWindows) {
-        if (!media) continue;
-        const rect = win.getBoundingClientRect();
+      // 5. Inner Photo Window Parallax (batched reads -> writes)
+      const parallaxMeasurements = parallaxWindows
+        .filter((item) => item.media)
+        .map((item) => ({ media: item.media, rect: item.win.getBoundingClientRect() }));
+      for (const { media, rect } of parallaxMeasurements) {
         if (rect.bottom < -80 || rect.top > vh + 80) continue;
         const ratio = Math.max(-1, Math.min(1, (rect.top + rect.height / 2 - vh / 2) / (vh / 2)));
         media.style.setProperty('--py', `${(ratio * -36).toFixed(1)}px`);
@@ -475,9 +487,23 @@
     }
   };
 
-  updateScrollChoreography(true);
+  requestAnimationFrame(() => updateScrollChoreography(true));
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
+
+  // Defer background hero video fetch until after first paint/load so LCP & TBT stay fast
+  const heroVideo = document.querySelector('[data-hero-video]');
+  if (heroVideo && !reducedMotion && !(navigator.connection && navigator.connection.saveData)) {
+    const startHeroVideo = () => {
+      heroVideo.preload = 'auto';
+      heroVideo.play().catch(() => {});
+    };
+    if (document.readyState === 'complete') {
+      setTimeout(startHeroVideo, 150);
+    } else {
+      window.addEventListener('load', () => setTimeout(startHeroVideo, 150), { once: true });
+    }
+  }
 
   // Smooth inertial in-page anchor navigation (header, hero CTAs, footer, SVG country links)
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
