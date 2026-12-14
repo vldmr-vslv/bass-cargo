@@ -1,0 +1,229 @@
+---
+import { COUNTRY_CUTOUTS } from '../lib/countryCutouts';
+import type { HomepageViewModel } from '../lib/content';
+
+interface Props {
+  page: HomepageViewModel;
+}
+
+const { page } = Astro.props;
+const tr = COUNTRY_CUTOUTS.tr;
+const cn = COUNTRY_CUTOUTS.cn;
+const destinations = page.hero.destinations;
+const firstRoute = page.routes.items[0];
+
+const graticuleX = [60, 185, 310, 435, 560, 685];
+const graticuleY = [75, 165, 255, 345, 435];
+
+// Prominent Turkish Flag Ay-Yildiz (Crescent & 5-Pointed Star) clipped inside Turkey
+const cX1 = 232;
+const cY = 337;
+const r1 = 56; // 112px diameter spanning ~80% of Turkey's vertical height
+const r2 = r1 * 0.8;
+const dCenters = r1 * 0.25;
+const aInt = (r1 * r1 - r2 * r2 + dCenters * dCenters) / (2 * dCenters);
+const hInt = Math.sqrt(r1 * r1 - aInt * aInt);
+const hornX = +(cX1 + aInt).toFixed(2);
+const hornTopY = +(cY - hInt).toFixed(2);
+const hornBotY = +(cY + hInt).toFixed(2);
+const crescentPath = `M ${hornX} ${hornTopY} A ${r1} ${r1} 0 1 0 ${hornX} ${hornBotY} A ${r2.toFixed(2)} ${r2.toFixed(2)} 0 1 1 ${hornX} ${hornTopY} Z`;
+
+const starR = r1 * 0.5;
+const starInnerR = starR * 0.381966;
+const starCx = cX1 + dCenters - r2 + (4 * r1) / 3 + starR;
+const starPts =
+  Array.from({ length: 10 }, (_, k) => {
+    const ang = Math.PI + (k * Math.PI) / 5;
+    const rad = k % 2 === 0 ? starR : starInnerR;
+    return `${k === 0 ? 'M' : 'L'} ${(starCx + Math.cos(ang) * rad).toFixed(2)} ${(cY + Math.sin(ang) * rad).toFixed(2)}`;
+  }).join(' ') + ' Z';
+
+// Map each route ID to its active origin, destination country cutouts, and camera framing
+const ROUTE_MAP_CONFIG: Record<
+  string,
+  { origin: 'tr' | 'cn'; dests: string[]; tx: number; ty: number; scale: number }
+> = {
+  'tr-ru-by': { origin: 'tr', dests: ['dest-ru', 'dest-by'], tx: 8, ty: 12, scale: 1.1 },
+  'tr-kz': { origin: 'tr', dests: ['dest-kz'], tx: -55, ty: -46, scale: 1.15 },
+  'tr-kg': { origin: 'tr', dests: ['dest-kg'], tx: -52, ty: -116, scale: 1.2 },
+  'tr-eu-balkans': { origin: 'tr', dests: ['dest-eu', 'dest-blk'], tx: 126, ty: 8, scale: 1.15 },
+  'cn-ru-by': { origin: 'cn', dests: ['dest-ru', 'dest-by'], tx: -102, ty: -8, scale: 1.05 },
+};
+
+const initialCfg = ROUTE_MAP_CONFIG[firstRoute.id] ?? ROUTE_MAP_CONFIG['tr-ru-by'];
+---
+
+<div
+  class="route-segment-stage"
+  data-route-segment-stage
+  data-active-route={firstRoute.id}
+  data-route-configs={JSON.stringify(ROUTE_MAP_CONFIG)}
+>
+  <div class="route-segment-head">
+    <span class="route-segment-codes" data-mini-route-codes>
+      {firstRoute.fromCode} -&gt; {firstRoute.toCode}
+    </span>
+    <div class="route-segment-modes" data-mini-route-modes>
+      {firstRoute.modes.map((m) => (
+        <span class="route-segment-mode">{m}</span>
+      ))}
+    </div>
+  </div>
+
+  <div class="route-segment-viewport">
+    <svg
+      class="route-segment-svg"
+      viewBox="-18 -30 756 510"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="mini-tr-fusion" x1="0%" y1="18%" x2="100%" y2="84%">
+          <stop offset="0%" stop-color="#5d1d2d" />
+          <stop offset="52%" stop-color="#351f33" />
+          <stop offset="100%" stop-color="#15293a" />
+        </linearGradient>
+        <linearGradient id="mini-cn-fusion" x1="0%" y1="15%" x2="100%" y2="85%">
+          <stop offset="0%" stop-color="#283c7a" />
+          <stop offset="100%" stop-color="#152b40" />
+        </linearGradient>
+        <clipPath id="mini-clip-tr">
+          <path d={tr.d} />
+        </clipPath>
+      </defs>
+
+      <g class="route-mini-graticule">
+        {graticuleX.map((x) => (
+          <line x1={x} y1="-26" x2={x} y2="476" />
+        ))}
+        {graticuleY.map((y) => (
+          <line x1="-14" y1={y} x2="734" y2={y} />
+        ))}
+      </g>
+
+      <g
+        class="route-mini-camera"
+        data-route-camera
+        style={`transform: translate3d(${initialCfg.tx}px, ${initialCfg.ty}px, 0) scale(${initialCfg.scale})`}
+      >
+        <!-- Destination country segments -->
+        {destinations.map((dest) => {
+          const geo = COUNTRY_CUTOUTS[dest.id];
+          if (!geo) return null;
+          const isActive = initialCfg.dests.includes(dest.id);
+          return (
+            <g
+              class={`mini-country mini-country--dest${isActive ? ' is-active' : ''}`}
+              data-mini-dest={dest.id}
+              data-target-route={dest.routeId}
+            >
+              <path class="mini-land" d={geo.d} />
+              <circle class="mini-hub-ring" cx={geo.hubX} cy={geo.hubY} r="6.5" />
+              <circle class="mini-hub-dot" cx={geo.hubX} cy={geo.hubY} r="3" />
+            </g>
+          );
+        })}
+
+        <!-- China origin segment -->
+        <g
+          class={`mini-country mini-country--cn${initialCfg.origin === 'cn' ? ' is-active' : ''}`}
+          data-mini-origin="cn"
+          data-target-route="cn-ru-by"
+        >
+          <path class="mini-land mini-land--cn" d={cn.d} />
+          <circle class="mini-hub-ring" cx={cn.hubX} cy={cn.hubY} r="7.2" />
+          <circle class="mini-hub-dot" cx={cn.hubX} cy={cn.hubY} r="3.6" />
+          <text class="mini-country-label" x={cn.cx - 4} y={cn.cy + 4} text-anchor="middle">
+            {page.hero.chinaSegment.name}
+          </text>
+        </g>
+
+        <!-- Turkey origin segment with large clipped Ay-Yildiz crest -->
+        <g
+          class={`mini-country mini-country--tr${initialCfg.origin === 'tr' ? ' is-active' : ''}`}
+          data-mini-origin="tr"
+          data-target-route="tr-ru-by"
+        >
+          <path class="mini-land mini-land--tr" d={tr.d} />
+          <g class="mini-tr-emblem" clip-path="url(#mini-clip-tr)" pointer-events="none">
+            <path d={crescentPath} />
+            <path d={starPts} />
+          </g>
+          <circle class="mini-hub-ring" cx={tr.hubX} cy={tr.hubY} r="8" />
+          <circle class="mini-hub-dot" cx={tr.hubX} cy={tr.hubY} r="4" />
+          <text class="mini-country-label mini-country-label--tr" x={386} y={tr.labelY + 8} text-anchor="middle">
+            {page.hero.turkeySegment.name}
+          </text>
+        </g>
+
+        <!-- Straight hub-to-hub dashed vectors -->
+        <g class="mini-vectors">
+          {destinations.map((dest) => {
+            const geo = COUNTRY_CUTOUTS[dest.id];
+            if (!geo) return null;
+            const trActive = initialCfg.origin === 'tr' && initialCfg.dests.includes(dest.id);
+            const cnActive = initialCfg.origin === 'cn' && initialCfg.dests.includes(dest.id);
+            return (
+              <>
+                <line
+                  class={`mini-vector-line${trActive ? ' is-active' : ''}`}
+                  data-mini-line
+                  data-from="tr"
+                  data-to={dest.id}
+                  x1={tr.hubX}
+                  y1={tr.hubY}
+                  x2={geo.hubX}
+                  y2={geo.hubY}
+                />
+                {dest.origins.includes('cn') && (
+                  <line
+                    class={`mini-vector-line${cnActive ? ' is-active' : ''}`}
+                    data-mini-line
+                    data-from="cn"
+                    data-to={dest.id}
+                    x1={cn.hubX}
+                    y1={cn.hubY}
+                    x2={geo.hubX}
+                    y2={geo.hubY}
+                  />
+                )}
+              </>
+            );
+          })}
+        </g>
+
+        <!-- Destination labels -->
+        {destinations.map((dest) => {
+          const geo = COUNTRY_CUTOUTS[dest.id];
+          if (!geo) return null;
+          const isActive = initialCfg.dests.includes(dest.id);
+          return (
+            <g
+              class={`mini-label-group${isActive ? ' is-active' : ''}`}
+              data-mini-label={dest.id}
+            >
+              <text class="mini-dest-name" x={geo.labelX} y={geo.labelY + 2} text-anchor="middle">
+                {dest.name}
+              </text>
+              <text class="mini-dest-code" x={geo.labelX} y={geo.labelY + 14} text-anchor="middle">
+                {dest.code}
+              </text>
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+  </div>
+
+  <div class="route-segment-foot">
+    {page.routes.items.map((route, idx) => (
+      <button
+        type="button"
+        class={`route-segment-step${idx === 0 ? ' is-active' : ''}`}
+        data-mini-step={route.id}
+        aria-label={route.title}
+      >
+        0{idx + 1}
+      </button>
+    ))}
+  </div>
+</div>

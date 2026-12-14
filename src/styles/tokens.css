@@ -17,45 +17,48 @@
 }
 
 :root {
-  /* Brand palette */
-  --color-primary: #283566;
+  --color-abyss: #070f18;
   --color-deep: #161e3b;
+  --color-primary: #283566;
   --color-accent: #3b5099;
+  --color-glow: #88a4c0;
+  --color-steel: #9cb6ca;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f5f7fb;
-  --color-surface-tint: #eef3fa;
-  --color-ring: #d8e4f2;
-  --color-border: #dce4f0;
-  --color-text: #161e3b;
-  --color-text-muted: #4b556e;
-  --color-on-dark: #ffffff;
-  --color-on-dark-muted: rgba(255, 255, 255, 0.8);
+  --color-surface-subtle: #f2f5fa;
+  --color-surface-tint: #e6ecf5;
+  --color-ring: #cdd9e6;
+  --color-border: #cfd8e4;
+  --color-text: #11182c;
+  --color-text-muted: #4b566e;
+  --color-on-dark: #f4f8fc;
+  --color-on-dark-muted: rgba(208, 221, 235, 0.76);
 
-  /* Typography */
   --font-sans: 'Lexend', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.625rem;
-  --text-3xl: 2.125rem;
-  --text-hero: clamp(2rem, 4.2vw, 3.25rem);
+  --text-xl: 1.3rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: clamp(1.85rem, 3.3vw, 2.65rem);
+  --text-hero: clamp(2.25rem, 4.8vw, 4.1rem);
 
-  /* Radii & borders */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-pill: 9999px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-pill: 4px;
   --border-thin: 1px solid var(--color-border);
   --border-ring: 1px solid var(--color-ring);
+  --border-glass: 1px solid rgba(205, 217, 230, 0.22);
 
-  /* Elevation */
-  --shadow-soft: 0 10px 28px rgba(22, 30, 59, 0.06);
-  --shadow-card: 0 6px 20px rgba(40, 53, 102, 0.08);
+  --shadow-soft: 0 8px 24px rgba(12, 18, 34, 0.05);
+  --shadow-card: 0 18px 42px rgba(7, 13, 24, 0.14);
+  --shadow-glow: 0 10px 26px rgba(22, 30, 59, 0.28);
 
-  /* Layout */
-  --container-max: 1180px;
-  --space-section: clamp(3rem, 6vw, 5.25rem);
-  --header-height: 76px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --container-max: 1400px;
+  --space-section: clamp(4rem, 7.5vw, 6.75rem);
+  --header-height: 82px;
 }

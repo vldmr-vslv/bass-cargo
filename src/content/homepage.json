@@ -10,11 +10,26 @@
     },
     "header": {
       "nav": [
-        { "label": "Направления", "href": "#routes" },
-        { "label": "Услуги", "href": "#services" },
-        { "label": "Миссия и ценности", "href": "#mission" },
-        { "label": "Расчёт", "href": "#calculator" },
-        { "label": "Контакты", "href": "#contacts" }
+        {
+          "label": "Направления",
+          "href": "#routes"
+        },
+        {
+          "label": "Услуги",
+          "href": "#services"
+        },
+        {
+          "label": "Миссия и ценности",
+          "href": "#mission"
+        },
+        {
+          "label": "Расчёт",
+          "href": "#calculator"
+        },
+        {
+          "label": "Контакты",
+          "href": "#contacts"
+        }
       ],
       "ctaLabel": "Узнать цену",
       "ctaHref": "#calculator",
@@ -23,7 +38,7 @@
     },
     "hero": {
       "eyebrow": "Турция и Китай: авто, авиа, море",
-      "title": "Доставка грузов из Турции и Китая под ключ",
+      "title": "Доставка грузов из Турции и Китая",
       "subtitle": "BASS CARGO организует надёжные коммерческие и сборные перевозки в Россию, Беларусь, Казахстан, Кыргызстан, страны ЕС и на Балканы. Прозрачные условия, контроль погрузки и выделенная поддержка.",
       "primaryCta": "Рассчитать доставку",
       "primaryHref": "#calculator",
@@ -34,6 +49,141 @@
         "Сборные грузы и полные фуры",
         "Контроль качества на складе в Стамбуле",
         "Сопровождение в РФ, СНГ и ЕС"
+      ],
+      "rotatingWords": [
+        "Автоперевозки и полные фуры",
+        "Регулярные авиарейсы",
+        "Морские контейнерные линии",
+        "Сборные коммерческие грузы"
+      ],
+      "hubCards": [
+        {
+          "badge": "ISTANBUL HUB / IST",
+          "modes": "Авиа / Авто",
+          "fromLabel": "Отправление",
+          "fromCode": "IST",
+          "fromSub": "Aksaray, Fatih",
+          "arcLabel": "4 коридора",
+          "toLabel": "Назначение",
+          "toCode": "RU / KZ / KG / EU",
+          "toSub": "Складская приёмка",
+          "footerLeft": "N 41.0068, E 28.9475",
+          "footerRight": "Регулярные выходы"
+        },
+        {
+          "badge": "CHINA CORRIDOR / CN",
+          "modes": "Авто / Море",
+          "fromLabel": "Фабрики КНР",
+          "fromCode": "CN",
+          "fromSub": "Консолидация",
+          "arcLabel": "Контейнеры и фуры",
+          "toLabel": "Доставка",
+          "toCode": "RU / BY",
+          "toSub": "Прямые линии",
+          "footerLeft": "Проверка упаковки",
+          "footerRight": "Сборные и полные партии"
+        }
+      ],
+      "networkLabel": "Интерактивная карта коридоров: наведите на страну",
+      "turkeySegment": {
+        "code": "TR / IST",
+        "name": "ТУРЦИЯ",
+        "hub": "Главный хаб: Стамбул (Aksaray, Fatih)",
+        "badge": "ГЛАВНЫЙ ХАБ ОТПРАВКИ",
+        "modes": [
+          "Авиа",
+          "Авто",
+          "Консолидация"
+        ],
+        "statusText": "Турция (Стамбул): прямые регулярные отправки во все 6 регионов назначения"
+      },
+      "chinaSegment": {
+        "code": "CN",
+        "name": "КИТАЙ",
+        "hub": "Забор с фабрик и консолидация",
+        "badge": "ВТОРОЙ ХАБ",
+        "modes": [
+          "Авто",
+          "Море"
+        ],
+        "statusText": "Китай: прямые авто- и морские контейнерные линии в Россию и Беларусь"
+      },
+      "destinationsLabel": "Страны назначения",
+      "destinations": [
+        {
+          "id": "dest-ru",
+          "routeId": "tr-ru-by",
+          "origins": [
+            "tr",
+            "cn"
+          ],
+          "code": "RU",
+          "name": "Россия",
+          "sub": "Москва и регионы",
+          "modes": "Авто / Авиа / Море",
+          "statusText": "Турция и Китай -> Россия: регулярные фуры, авиарейсы и контейнеры"
+        },
+        {
+          "id": "dest-kz",
+          "routeId": "tr-kz",
+          "origins": [
+            "tr"
+          ],
+          "code": "KZ",
+          "name": "Казахстан",
+          "sub": "Алматы и регионы",
+          "modes": "Авто / Авиа",
+          "statusText": "Турция -> Казахстан: коммерческие и оптовые партии в Алматы"
+        },
+        {
+          "id": "dest-by",
+          "routeId": "tr-ru-by",
+          "origins": [
+            "tr",
+            "cn"
+          ],
+          "code": "BY",
+          "name": "Беларусь",
+          "sub": "Минск",
+          "modes": "Авто / Авиа / Море",
+          "statusText": "Турция и Китай -> Беларусь: сборные и полные отправки до Минска"
+        },
+        {
+          "id": "dest-kg",
+          "routeId": "tr-kg",
+          "origins": [
+            "tr"
+          ],
+          "code": "KG",
+          "name": "Кыргызстан",
+          "sub": "Бишкек",
+          "modes": "Авто / Авиа",
+          "statusText": "Турция -> Кыргызстан: быстрая консолидация с фабрик до Бишкека"
+        },
+        {
+          "id": "dest-eu",
+          "routeId": "tr-eu-balkans",
+          "origins": [
+            "tr"
+          ],
+          "code": "EU",
+          "name": "Страны ЕС",
+          "sub": "Евросоюз",
+          "modes": "Авто / Авиа",
+          "statusText": "Турция -> Страны ЕС: прямые авторейсы и авиакарго по Европе"
+        },
+        {
+          "id": "dest-blk",
+          "routeId": "tr-eu-balkans",
+          "origins": [
+            "tr"
+          ],
+          "code": "BLK",
+          "name": "Балканы",
+          "sub": "Албания, Македония, Косово",
+          "modes": "Авто / Авиа",
+          "statusText": "Турция -> Балканы: регулярные поставки с контролем сроков"
+        }
       ]
     },
     "routes": {
@@ -48,7 +198,14 @@
           "destination": "Россия и Беларусь",
           "title": "Из Турции в Россию и Беларусь",
           "summary": "Регулярные отправки одежды, обуви, тканей, фурнитуры и коммерческих партий со склада в Стамбуле.",
-          "modes": ["Авто", "Авиа"]
+          "modes": [
+            "Авто",
+            "Авиа"
+          ],
+          "originCode": "tr",
+          "detail": "Приём и пересчёт на складе в Стамбуле (Aksaray), упаковка паллет, оформление сопроводительных документов и выдача в Москве, регионах РФ и Беларуси.",
+          "fromCode": "IST",
+          "toCode": "MOW / MSQ"
         },
         {
           "id": "tr-kz",
@@ -56,7 +213,14 @@
           "destination": "Казахстан",
           "title": "Из Турции в Казахстан",
           "summary": "Отлаженные коридоры для оптовых поставок, маркетплейсов и розничных сетей с приёмкой в Алматы и регионах.",
-          "modes": ["Авто", "Авиа"]
+          "modes": [
+            "Авто",
+            "Авиа"
+          ],
+          "originCode": "tr",
+          "detail": "Регулярный выход авто- и авиапартий со склада в Стамбуле с доставкой коммерческих грузов, текстиля и оборудования в Алматы и регионы Казахстана.",
+          "fromCode": "IST",
+          "toCode": "ALA / NQZ"
         },
         {
           "id": "tr-kg",
@@ -64,7 +228,14 @@
           "destination": "Кыргызстан",
           "title": "Из Турции в Кыргызстан",
           "summary": "Быстрая консолидация партий с турецких фабрик и оптовых рынков до Бишкека.",
-          "modes": ["Авто", "Авиа"]
+          "modes": [
+            "Авто",
+            "Авиа"
+          ],
+          "originCode": "tr",
+          "detail": "Консолидация заказов от нескольких турецких фабрик в единую отправку, проверка маркировки и доставка до терминала в Бишкеке.",
+          "fromCode": "IST",
+          "toCode": "FRU"
         },
         {
           "id": "tr-eu-balkans",
@@ -72,7 +243,14 @@
           "destination": "ЕС и Балканы",
           "title": "Из Турции в страны ЕС и на Балканы",
           "summary": "Прямая доставка по Европе и Балканскому региону (включая Албанию, Македонию и Косово) с соблюдением сроков.",
-          "modes": ["Авто", "Авиа"]
+          "modes": [
+            "Авто",
+            "Авиа"
+          ],
+          "originCode": "tr",
+          "detail": "Прямые авторейсы и авиадоставка из Турции в страны Евросоюза, Албанию, Северную Македонию и Косово с персональным сопровождением.",
+          "fromCode": "IST",
+          "toCode": "EU / BLK"
         },
         {
           "id": "cn-ru-by",
@@ -80,9 +258,22 @@
           "destination": "Россия и Беларусь",
           "title": "Из Китая в Россию и Беларусь",
           "summary": "Перевозка товаров от китайских производителей: сбалансированные по цене авто и контейнерные морские линии.",
-          "modes": ["Авто", "Море"]
+          "modes": [
+            "Авто",
+            "Море"
+          ],
+          "originCode": "cn",
+          "detail": "Забор груза с фабрик в Китае, проверка упаковки, консолидация сборных партий и отправка автотранспортом или морскими контейнерами.",
+          "fromCode": "CN",
+          "toCode": "MOW / MSQ"
         }
-      ]
+      ],
+      "filters": {
+        "all": "Все коридоры (5)",
+        "tr": "Из Турции (4)",
+        "cn": "Из Китая (1)"
+      },
+      "detailsLabel": "Состав маршрута"
     },
     "services": {
       "eyebrow": "Решения под задачи бизнеса",
@@ -174,10 +365,26 @@
       "eyebrow": "Масштаб в цифрах",
       "title": "Подтверждённый объём отправок",
       "items": [
-        { "value": "1500", "suffix": "+", "label": "авиаотправок в месяц" },
-        { "value": "3000", "suffix": "+", "label": "автоотправок в месяц" },
-        { "value": "20", "suffix": "", "label": "лет опыта в логистике" },
-        { "value": "39", "suffix": "", "label": "стран доставки" }
+        {
+          "value": "1500",
+          "suffix": "+",
+          "label": "авиаотправок в месяц"
+        },
+        {
+          "value": "3000",
+          "suffix": "+",
+          "label": "автоотправок в месяц"
+        },
+        {
+          "value": "20",
+          "suffix": "",
+          "label": "лет опыта в логистике"
+        },
+        {
+          "value": "39",
+          "suffix": "",
+          "label": "стран доставки"
+        }
       ]
     },
     "calculatorPlaceholder": {
@@ -187,7 +394,11 @@
       "primaryCta": "Перейти к контактам (демо)",
       "primaryHref": "#contacts",
       "secondaryCta": "Показать демо-подсказку",
-      "demoNotice": "Демо-режим прототипа: интерактивный калькулятор ставок и демо-форма заявки подключаются следующим этапом, внешние контакты отключены."
+      "demoNotice": "Демо-режим прототипа: интерактивный калькулятор ставок и демо-форма заявки подключаются следующим этапом, внешние контакты отключены.",
+      "previewCorridorLabel": "Коридор доставки (демо-превью)",
+      "previewWeightLabel": "Пример веса",
+      "previewVolumeLabel": "Пример объёма",
+      "previewTag": "DEMO TELEMETRY PREVIEW"
     },
     "contacts": {
       "eyebrow": "Офисы и связь",
@@ -207,9 +418,18 @@
       "emailValue": "demo@example.com",
       "phonesLabel": "Телефоны офисов (заглушки)",
       "phones": [
-        { "city": "Стамбул", "value": "+90 (555) 000-00-01 [DEMO]" },
-        { "city": "Москва", "value": "+7 (900) 000-00-02 [DEMO]" },
-        { "city": "Алматы", "value": "+7 (700) 000-00-03 [DEMO]" }
+        {
+          "city": "Стамбул",
+          "value": "+90 (555) 000-00-01 [DEMO]"
+        },
+        {
+          "city": "Москва",
+          "value": "+7 (900) 000-00-02 [DEMO]"
+        },
+        {
+          "city": "Алматы",
+          "value": "+7 (700) 000-00-03 [DEMO]"
+        }
       ]
     },
     "footer": {
@@ -228,11 +448,26 @@
     },
     "header": {
       "nav": [
-        { "label": "Rotalar", "href": "#routes" },
-        { "label": "Hizmetler", "href": "#services" },
-        { "label": "Misyon ve Değerler", "href": "#mission" },
-        { "label": "Hesaplama", "href": "#calculator" },
-        { "label": "İletişim", "href": "#contacts" }
+        {
+          "label": "Rotalar",
+          "href": "#routes"
+        },
+        {
+          "label": "Hizmetler",
+          "href": "#services"
+        },
+        {
+          "label": "Misyon ve Değerler",
+          "href": "#mission"
+        },
+        {
+          "label": "Hesaplama",
+          "href": "#calculator"
+        },
+        {
+          "label": "İletişim",
+          "href": "#contacts"
+        }
       ],
       "ctaLabel": "Fiyat Al",
       "ctaHref": "#calculator",
@@ -241,7 +476,7 @@
     },
     "hero": {
       "eyebrow": "Türkiye ve Çin: kara, hava, deniz",
-      "title": "Türkiye ve Çin'den anahtar teslim kargo taşımacılığı",
+      "title": "Türkiye ve Çin'den kargo taşımacılığı",
       "subtitle": "BASS CARGO; Rusya, Belarus, Kazakistan, Kırgızistan, AB ülkeleri ve Balkanlar'a güvenilir ticari ve parsiyel lojistik çözümleri sunar.",
       "primaryCta": "Teklif Al",
       "primaryHref": "#calculator",
@@ -252,6 +487,141 @@
         "Parsiyel ve komple tır taşımacılığı",
         "İstanbul depoda kalite kontrol",
         "Rusya, BDT ve AB hatlarında kesintisiz teslimat"
+      ],
+      "rotatingWords": [
+        "Karayolu ve komple tır",
+        "Düzenli hava kargo",
+        "Denizyolu konteyner hatları",
+        "Parsiyel ticari yükler"
+      ],
+      "hubCards": [
+        {
+          "badge": "ISTANBUL HUB / IST",
+          "modes": "Hava / Kara",
+          "fromLabel": "Çıkış",
+          "fromCode": "IST",
+          "fromSub": "Aksaray, Fatih",
+          "arcLabel": "4 ana hat",
+          "toLabel": "Varış",
+          "toCode": "RU / KZ / KG / AB",
+          "toSub": "Merkez depo kabul",
+          "footerLeft": "N 41.0068, E 28.9475",
+          "footerRight": "Planlı sevkiyat"
+        },
+        {
+          "badge": "CHINA CORRIDOR / CN",
+          "modes": "Kara / Deniz",
+          "fromLabel": "Çin fabrikaları",
+          "fromCode": "CN",
+          "fromSub": "Konsolidasyon",
+          "arcLabel": "Konteyner ve tır",
+          "toLabel": "Teslimat",
+          "toCode": "RU / BY",
+          "toSub": "Doğrudan hatlar",
+          "footerLeft": "Ambalaj kontrolü",
+          "footerRight": "Parsiyel ve komple yük"
+        }
+      ],
+      "networkLabel": "Etkileşimli hat haritası: ülke seçin",
+      "turkeySegment": {
+        "code": "TR / IST",
+        "name": "TÜRKİYE",
+        "hub": "Merkez Hub: İstanbul (Aksaray, Fatih)",
+        "badge": "ANA ÇIKIŞ MERKEZİ",
+        "modes": [
+          "Hava",
+          "Kara",
+          "Konsolidasyon"
+        ],
+        "statusText": "Türkiye (İstanbul): 6 hedef bölgeye düzenli doğrudan çıkışlar"
+      },
+      "chinaSegment": {
+        "code": "CN",
+        "name": "ÇİN",
+        "hub": "Fabrika yükleme ve konsolidasyon",
+        "badge": "İKİNCİ HAT",
+        "modes": [
+          "Kara",
+          "Deniz"
+        ],
+        "statusText": "Çin: Rusya ve Belarus'a doğrudan karayolu ve deniz konteyner hatları"
+      },
+      "destinationsLabel": "Teslimat bölgeleri",
+      "destinations": [
+        {
+          "id": "dest-ru",
+          "routeId": "tr-ru-by",
+          "origins": [
+            "tr",
+            "cn"
+          ],
+          "code": "RU",
+          "name": "Rusya",
+          "sub": "Moskova ve bölgeler",
+          "modes": "Kara / Hava / Deniz",
+          "statusText": "Türkiye ve Çin -> Rusya: düzenli tır, hava kargo ve konteyner"
+        },
+        {
+          "id": "dest-kz",
+          "routeId": "tr-kz",
+          "origins": [
+            "tr"
+          ],
+          "code": "KZ",
+          "name": "Kazakistan",
+          "sub": "Almatı ve bölgeler",
+          "modes": "Kara / Hava",
+          "statusText": "Türkiye -> Kazakistan: Almatı hattında ticari ve toptan sevkiyat"
+        },
+        {
+          "id": "dest-by",
+          "routeId": "tr-ru-by",
+          "origins": [
+            "tr",
+            "cn"
+          ],
+          "code": "BY",
+          "name": "Belarus",
+          "sub": "Minsk",
+          "modes": "Kara / Hava / Deniz",
+          "statusText": "Türkiye ve Çin -> Belarus: parsiyel ve komple sevkiyatlar"
+        },
+        {
+          "id": "dest-kg",
+          "routeId": "tr-kg",
+          "origins": [
+            "tr"
+          ],
+          "code": "KG",
+          "name": "Kırgızistan",
+          "sub": "Bişkek",
+          "modes": "Kara / Hava",
+          "statusText": "Türkiye -> Kırgızistan: üreticilerden Bişkek'e hızlı konsolidasyon"
+        },
+        {
+          "id": "dest-eu",
+          "routeId": "tr-eu-balkans",
+          "origins": [
+            "tr"
+          ],
+          "code": "AB",
+          "name": "AB Ülkeleri",
+          "sub": "Avrupa Birliği",
+          "modes": "Kara / Hava",
+          "statusText": "Türkiye -> AB Ülkeleri: tüm Avrupa'ya doğrudan kara ve hava taşıma"
+        },
+        {
+          "id": "dest-blk",
+          "routeId": "tr-eu-balkans",
+          "origins": [
+            "tr"
+          ],
+          "code": "BLK",
+          "name": "Balkanlar",
+          "sub": "Arnavutluk, Makedonya, Kosova",
+          "modes": "Kara / Hava",
+          "statusText": "Türkiye -> Balkanlar: zamanında ve güvenli bölgesel teslimat"
+        }
       ]
     },
     "routes": {
@@ -266,7 +636,14 @@
           "destination": "Rusya ve Belarus",
           "title": "Türkiye'den Rusya ve Belarus'a",
           "summary": "İstanbul depomuzdan tekstil, ayakkabı, kumaş, aksesuar ve ticari yüklerin düzenli sevkiyatı.",
-          "modes": ["Karayolu", "Havayolu"]
+          "modes": [
+            "Karayolu",
+            "Havayolu"
+          ],
+          "originCode": "tr",
+          "detail": "İstanbul Aksaray depomuzda kabul, adet kontrolü, paletleme ve evrak hazırlığı ile Moskova, Rusya bölgeleri ve Belarus'a düzenli teslimat.",
+          "fromCode": "IST",
+          "toCode": "MOW / MSQ"
         },
         {
           "id": "tr-kz",
@@ -274,7 +651,14 @@
           "destination": "Kazakistan",
           "title": "Türkiye'den Kazakistan'a",
           "summary": "Toptan tedarikler ve e-ticaret sevkiyatları için Almatı ve bölge merkezlerine planlı teslimat.",
-          "modes": ["Karayolu", "Havayolu"]
+          "modes": [
+            "Karayolu",
+            "Havayolu"
+          ],
+          "originCode": "tr",
+          "detail": "İstanbul merkez depodan Almatı ve Kazakistan genelindeki ticari alıcılara planlı karayolu ve havayolu çıkışları.",
+          "fromCode": "IST",
+          "toCode": "ALA / NQZ"
         },
         {
           "id": "tr-kg",
@@ -282,7 +666,14 @@
           "destination": "Kırgızistan",
           "title": "Türkiye'den Kırgızistan'a",
           "summary": "Üreticilerden ve toptan pazarlardan Bişkek'e hızlı konsolidasyon ve güvenli teslimat.",
-          "modes": ["Karayolu", "Havayolu"]
+          "modes": [
+            "Karayolu",
+            "Havayolu"
+          ],
+          "originCode": "tr",
+          "detail": "Farklı üreticilerden gelen siparişlerin tek partide birleştirilmesi, etiket kontrolü ve Bişkek'e güvenli sevkiyat.",
+          "fromCode": "IST",
+          "toCode": "FRU"
         },
         {
           "id": "tr-eu-balkans",
@@ -290,7 +681,14 @@
           "destination": "AB ve Balkanlar",
           "title": "Türkiye'den AB ve Balkanlar'a",
           "summary": "Avrupa Birliği ülkeleri ile Arnavutluk, Makedonya ve Kosova dahil Balkanlar'a zamanında teslimat.",
-          "modes": ["Karayolu", "Havayolu"]
+          "modes": [
+            "Karayolu",
+            "Havayolu"
+          ],
+          "originCode": "tr",
+          "detail": "Avrupa Birliği ülkeleri ile Arnavutluk, Kuzey Makedonya ve Kosova'ya doğrudan karayolu ve hızlı hava kargo çözümleri.",
+          "fromCode": "IST",
+          "toCode": "EU / BLK"
         },
         {
           "id": "cn-ru-by",
@@ -298,9 +696,22 @@
           "destination": "Rusya ve Belarus",
           "title": "Çin'den Rusya ve Belarus'a",
           "summary": "Çinli üreticilerden dengeli maliyetli karayolu ve konteyner denizyolu taşımacılığı.",
-          "modes": ["Karayolu", "Denizyolu"]
+          "modes": [
+            "Karayolu",
+            "Denizyolu"
+          ],
+          "originCode": "cn",
+          "detail": "Çin'deki fabrikalardan yükleme, ambalaj denetimi ve dengeli maliyetli karayolu veya deniz konteyner hatlarıyla teslimat.",
+          "fromCode": "CN",
+          "toCode": "MOW / MSQ"
         }
-      ]
+      ],
+      "filters": {
+        "all": "Tüm hatlar (5)",
+        "tr": "Türkiye çıkışlı (4)",
+        "cn": "Çin çıkışlı (1)"
+      },
+      "detailsLabel": "Hat detayları"
     },
     "services": {
       "eyebrow": "İhtiyaca özel çözümler",
@@ -392,10 +803,26 @@
       "eyebrow": "Rakamlarla ölçek",
       "title": "Kanıtlanmış sevkiyat hacmi",
       "items": [
-        { "value": "1500", "suffix": "+", "label": "aylık hava kargo gönderisi" },
-        { "value": "3000", "suffix": "+", "label": "aylık kara kargo gönderisi" },
-        { "value": "20", "suffix": "", "label": "yıllık lojistik deneyimi" },
-        { "value": "39", "suffix": "", "label": "ülkeye teslimat" }
+        {
+          "value": "1500",
+          "suffix": "+",
+          "label": "aylık hava kargo gönderisi"
+        },
+        {
+          "value": "3000",
+          "suffix": "+",
+          "label": "aylık kara kargo gönderisi"
+        },
+        {
+          "value": "20",
+          "suffix": "",
+          "label": "yıllık lojistik deneyimi"
+        },
+        {
+          "value": "39",
+          "suffix": "",
+          "label": "ülkeye teslimat"
+        }
       ]
     },
     "calculatorPlaceholder": {
@@ -405,7 +832,11 @@
       "primaryCta": "İletişim bölümüne git (demo)",
       "primaryHref": "#contacts",
       "secondaryCta": "Demo bilgisini göster",
-      "demoNotice": "Prototip demo modu: etkileşimli navlun hesaplayıcı ve demo talep formu bir sonraki aşamada eklenir, harici numaralar devre dışıdır."
+      "demoNotice": "Prototip demo modu: etkileşimli navlun hesaplayıcı ve demo talep formu bir sonraki aşamada eklenir, harici numaralar devre dışıdır.",
+      "previewCorridorLabel": "Teslimat hattı (demo önizleme)",
+      "previewWeightLabel": "Örnek ağırlık",
+      "previewVolumeLabel": "Örnek hacim",
+      "previewTag": "DEMO TELEMETRY PREVIEW"
     },
     "contacts": {
       "eyebrow": "Ofisler ve iletişim",
@@ -425,9 +856,18 @@
       "emailValue": "demo@example.com",
       "phonesLabel": "Ofis telefonları (yer tutucu)",
       "phones": [
-        { "city": "İstanbul", "value": "+90 (555) 000-00-01 [DEMO]" },
-        { "city": "Moskova", "value": "+7 (900) 000-00-02 [DEMO]" },
-        { "city": "Almatı", "value": "+7 (700) 000-00-03 [DEMO]" }
+        {
+          "city": "İstanbul",
+          "value": "+90 (555) 000-00-01 [DEMO]"
+        },
+        {
+          "city": "Moskova",
+          "value": "+7 (900) 000-00-02 [DEMO]"
+        },
+        {
+          "city": "Almatı",
+          "value": "+7 (700) 000-00-03 [DEMO]"
+        }
       ]
     },
     "footer": {
@@ -446,11 +886,26 @@
     },
     "header": {
       "nav": [
-        { "label": "Бағыттар", "href": "#routes" },
-        { "label": "Қызметтер", "href": "#services" },
-        { "label": "Миссия және құндылықтар", "href": "#mission" },
-        { "label": "Есептеу", "href": "#calculator" },
-        { "label": "Байланыс", "href": "#contacts" }
+        {
+          "label": "Бағыттар",
+          "href": "#routes"
+        },
+        {
+          "label": "Қызметтер",
+          "href": "#services"
+        },
+        {
+          "label": "Миссия және құндылықтар",
+          "href": "#mission"
+        },
+        {
+          "label": "Есептеу",
+          "href": "#calculator"
+        },
+        {
+          "label": "Байланыс",
+          "href": "#contacts"
+        }
       ],
       "ctaLabel": "Бағасын білу",
       "ctaHref": "#calculator",
@@ -459,7 +914,7 @@
     },
     "hero": {
       "eyebrow": "Түркия мен Қытай: авто, әуе, теңіз",
-      "title": "Түркия мен Қытайдан кілт тапсырумен жүк жеткізу",
+      "title": "Түркия мен Қытайдан жүк жеткізу",
       "subtitle": "BASS CARGO Қазақстан, Ресей, Беларусь, Қырғызстан, ЕО және Балқан елдеріне сенімді коммерциялық және құрама жүк тасымалын ұйымдастырады.",
       "primaryCta": "Жеткізуді есептеу",
       "primaryHref": "#calculator",
@@ -470,6 +925,141 @@
         "Құрама жүктер және толық фуралар",
         "Ыстанбұл қоймасында сапа бақылауы",
         "Қазақстан, ТМД және ЕО бағыттары"
+      ],
+      "rotatingWords": [
+        "Автотасымал және толық фуралар",
+        "Тұрақты әуе рейстері",
+        "Теңіз контейнерлік желілері",
+        "Құрама коммерциялық жүктер"
+      ],
+      "hubCards": [
+        {
+          "badge": "ISTANBUL HUB / IST",
+          "modes": "Әуе / Авто",
+          "fromLabel": "Жөнелту",
+          "fromCode": "IST",
+          "fromSub": "Aksaray, Fatih",
+          "arcLabel": "4 бағыт",
+          "toLabel": "Жеткізу",
+          "toCode": "RU / KZ / KG / EU",
+          "toSub": "Қоймада қабылдау",
+          "footerLeft": "N 41.0068, E 28.9475",
+          "footerRight": "Тұрақты рейстер"
+        },
+        {
+          "badge": "CHINA CORRIDOR / CN",
+          "modes": "Авто / Теңіз",
+          "fromLabel": "ҚХР фабрикалары",
+          "fromCode": "CN",
+          "fromSub": "Шоғырландыру",
+          "arcLabel": "Контейнер және авто",
+          "toLabel": "Бағыт",
+          "toCode": "RU / BY",
+          "toSub": "Тікелей желілер",
+          "footerLeft": "Қаптама бақылауы",
+          "footerRight": "Құрама және толық жүк"
+        }
+      ],
+      "networkLabel": "Интерактивті бағыттар сызбасы: елді таңдаңыз",
+      "turkeySegment": {
+        "code": "TR / IST",
+        "name": "ТҮРКИЯ",
+        "hub": "Бас хаб: Ыстанбұл (Aksaray, Fatih)",
+        "badge": "НЕГІЗГІ ЖӨНЕЛТУ ХАБЫ",
+        "modes": [
+          "Әуе",
+          "Авто",
+          "Шоғырландыру"
+        ],
+        "statusText": "Түркия (Ыстанбұл): барлық 6 аймаққа тұрақты тікелей жөнелтілімдер"
+      },
+      "chinaSegment": {
+        "code": "CN",
+        "name": "ҚЫТАЙ",
+        "hub": "Фабрикадан алу және біріктіру",
+        "badge": "ЕКІНШІ ХАБ",
+        "modes": [
+          "Авто",
+          "Теңіз"
+        ],
+        "statusText": "Қытай: Ресей мен Беларуське тікелей авто және теңіз контейнерлері"
+      },
+      "destinationsLabel": "Жеткізу елдері",
+      "destinations": [
+        {
+          "id": "dest-ru",
+          "routeId": "tr-ru-by",
+          "origins": [
+            "tr",
+            "cn"
+          ],
+          "code": "RU",
+          "name": "Ресей",
+          "sub": "Мәскеу және өңірлер",
+          "modes": "Авто / Әуе / Теңіз",
+          "statusText": "Түркия мен Қытай -> Ресей: тұрақты фуралар, әуе және контейнерлер"
+        },
+        {
+          "id": "dest-kz",
+          "routeId": "tr-kz",
+          "origins": [
+            "tr"
+          ],
+          "code": "KZ",
+          "name": "Қазақстан",
+          "sub": "Алматы және өңірлер",
+          "modes": "Авто / Әуе",
+          "statusText": "Түркия -> Қазақстан: Алматыға коммерциялық және көтерме жүктер"
+        },
+        {
+          "id": "dest-by",
+          "routeId": "tr-ru-by",
+          "origins": [
+            "tr",
+            "cn"
+          ],
+          "code": "BY",
+          "name": "Беларусь",
+          "sub": "Минск",
+          "modes": "Авто / Әуе / Теңіз",
+          "statusText": "Түркия мен Қытай -> Беларусь: құрама және толық партиялар"
+        },
+        {
+          "id": "dest-kg",
+          "routeId": "tr-kg",
+          "origins": [
+            "tr"
+          ],
+          "code": "KG",
+          "name": "Қырғызстан",
+          "sub": "Бішкек",
+          "modes": "Авто / Әуе",
+          "statusText": "Түркия -> Қырғызстан: фабрикалардан Бішкекке жылдам жеткізу"
+        },
+        {
+          "id": "dest-eu",
+          "routeId": "tr-eu-balkans",
+          "origins": [
+            "tr"
+          ],
+          "code": "EU",
+          "name": "ЕО елдері",
+          "sub": "Еуроодақ",
+          "modes": "Авто / Әуе",
+          "statusText": "Түркия -> ЕО елдері: Еуропаға тікелей авто және әуе тасымалы"
+        },
+        {
+          "id": "dest-blk",
+          "routeId": "tr-eu-balkans",
+          "origins": [
+            "tr"
+          ],
+          "code": "BLK",
+          "name": "Балқан",
+          "sub": "Албания, Македония, Косово",
+          "modes": "Авто / Әуе",
+          "statusText": "Түркия -> Балқан елдері: мерзімі нақты тұрақты жеткізу"
+        }
       ]
     },
     "routes": {
@@ -484,7 +1074,14 @@
           "destination": "Ресей және Беларусь",
           "title": "Түркиядан Ресей мен Беларуське",
           "summary": "Ыстанбұл қоймасынан киім, аяқ киім, мата және коммерциялық партияларды тұрақты жөнелту.",
-          "modes": ["Авто", "Әуе"]
+          "modes": [
+            "Авто",
+            "Әуе"
+          ],
+          "originCode": "tr",
+          "detail": "Ыстанбұлдағы (Aksaray) қоймада қабылдау, орын санын тексеру, паллеттеу және Ресей мен Беларуське тұрақты жеткізу.",
+          "fromCode": "IST",
+          "toCode": "MOW / MSQ"
         },
         {
           "id": "tr-kz",
@@ -492,7 +1089,14 @@
           "destination": "Қазақстан",
           "title": "Түркиядан Қазақстанға",
           "summary": "Алматы мен өңірлерде қабылдайтын көтерме жеткізілімдер мен маркетплейстерге арналған тұрақты желілер.",
-          "modes": ["Авто", "Әуе"]
+          "modes": [
+            "Авто",
+            "Әуе"
+          ],
+          "originCode": "tr",
+          "detail": "Ыстанбұл қоймасынан Алматы мен Қазақстан өңірлеріне коммерциялық тауарлар мен тоқыма өнімдерін авто және әуе арқылы жөнелту.",
+          "fromCode": "IST",
+          "toCode": "ALA / NQZ"
         },
         {
           "id": "tr-kg",
@@ -500,7 +1104,14 @@
           "destination": "Қырғызстан",
           "title": "Түркиядан Қырғызстанға",
           "summary": "Түрік фабрикалары мен көтерме нарықтарынан Бішкекке жылдам шоғырландыру және жеткізу.",
-          "modes": ["Авто", "Әуе"]
+          "modes": [
+            "Авто",
+            "Әуе"
+          ],
+          "originCode": "tr",
+          "detail": "Бірнеше түрік фабрикасынан тапсырыстарды бір партияға біріктіру, таңбалауды тексеру және Бішкекке жеткізу.",
+          "fromCode": "IST",
+          "toCode": "FRU"
         },
         {
           "id": "tr-eu-balkans",
@@ -508,7 +1119,14 @@
           "destination": "ЕО және Балқан",
           "title": "Түркиядан ЕО және Балқан елдеріне",
           "summary": "Еуропа одағы мен Балқан өңіріне (Албания, Македония, Косовоны қоса) уақытылы жеткізу.",
-          "modes": ["Авто", "Әуе"]
+          "modes": [
+            "Авто",
+            "Әуе"
+          ],
+          "originCode": "tr",
+          "detail": "Түркиядан Еуроодақ елдеріне, Албания, Солтүстік Македония және Косовоға тікелей авто және әуе тасымалы.",
+          "fromCode": "IST",
+          "toCode": "EU / BLK"
         },
         {
           "id": "cn-ru-by",
@@ -516,9 +1134,22 @@
           "destination": "Ресей және Беларусь",
           "title": "Қытайдан Ресей мен Беларуське",
           "summary": "Қытай өндірушілерінен тиімді авто және теңіз контейнерлік желілері арқылы тасымалдау.",
-          "modes": ["Авто", "Теңіз"]
+          "modes": [
+            "Авто",
+            "Теңіз"
+          ],
+          "originCode": "cn",
+          "detail": "Қытай фабрикаларынан жүкті алу, қаптаманы тексеру және автокөлікпен немесе теңіз контейнерлерімен жөнелту.",
+          "fromCode": "CN",
+          "toCode": "MOW / MSQ"
         }
-      ]
+      ],
+      "filters": {
+        "all": "Барлық бағыттар (5)",
+        "tr": "Түркиядан (4)",
+        "cn": "Қытайдан (1)"
+      },
+      "detailsLabel": "Бағыт құрамы"
     },
     "services": {
       "eyebrow": "Бизнес міндеттеріне шешімдер",
@@ -610,10 +1241,26 @@
       "eyebrow": "Сандардағы ауқым",
       "title": "Расталған жөнелтім көлемі",
       "items": [
-        { "value": "1500", "suffix": "+", "label": "айына әуе жөнелтімі" },
-        { "value": "3000", "suffix": "+", "label": "айына авто жөнелтімі" },
-        { "value": "20", "suffix": "", "label": "жыл логистикадағы тәжірибе" },
-        { "value": "39", "suffix": "", "label": "жеткізу елі" }
+        {
+          "value": "1500",
+          "suffix": "+",
+          "label": "айына әуе жөнелтімі"
+        },
+        {
+          "value": "3000",
+          "suffix": "+",
+          "label": "айына авто жөнелтімі"
+        },
+        {
+          "value": "20",
+          "suffix": "",
+          "label": "жыл логистикадағы тәжірибе"
+        },
+        {
+          "value": "39",
+          "suffix": "",
+          "label": "жеткізу елі"
+        }
       ]
     },
     "calculatorPlaceholder": {
@@ -623,7 +1270,11 @@
       "primaryCta": "Байланыс бөліміне өту (демо)",
       "primaryHref": "#contacts",
       "secondaryCta": "Демо-түсіндірмені көрсету",
-      "demoNotice": "Прототиптің демо-режимі: интерактивті тариф калькуляторы мен демо-өтінім формасы келесі кезеңде қосылады."
+      "demoNotice": "Прототиптің демо-режимі: интерактивті тариф калькуляторы мен демо-өтінім формасы келесі кезеңде қосылады.",
+      "previewCorridorLabel": "Жеткізу бағыты (демо үлгі)",
+      "previewWeightLabel": "Салмақ үлгісі",
+      "previewVolumeLabel": "Көлем үлгісі",
+      "previewTag": "DEMO TELEMETRY PREVIEW"
     },
     "contacts": {
       "eyebrow": "Кеңселер және байланыс",
@@ -643,9 +1294,18 @@
       "emailValue": "demo@example.com",
       "phonesLabel": "Кеңсе телефондары (үлгілер)",
       "phones": [
-        { "city": "Ыстанбұл", "value": "+90 (555) 000-00-01 [DEMO]" },
-        { "city": "Мәскеу", "value": "+7 (900) 000-00-02 [DEMO]" },
-        { "city": "Алматы", "value": "+7 (700) 000-00-03 [DEMO]" }
+        {
+          "city": "Ыстанбұл",
+          "value": "+90 (555) 000-00-01 [DEMO]"
+        },
+        {
+          "city": "Мәскеу",
+          "value": "+7 (900) 000-00-02 [DEMO]"
+        },
+        {
+          "city": "Алматы",
+          "value": "+7 (700) 000-00-03 [DEMO]"
+        }
       ]
     },
     "footer": {
@@ -664,11 +1324,26 @@
     },
     "header": {
       "nav": [
-        { "label": "Routes", "href": "#routes" },
-        { "label": "Services", "href": "#services" },
-        { "label": "Mission & Values", "href": "#mission" },
-        { "label": "Estimate", "href": "#calculator" },
-        { "label": "Contacts", "href": "#contacts" }
+        {
+          "label": "Routes",
+          "href": "#routes"
+        },
+        {
+          "label": "Services",
+          "href": "#services"
+        },
+        {
+          "label": "Mission & Values",
+          "href": "#mission"
+        },
+        {
+          "label": "Estimate",
+          "href": "#calculator"
+        },
+        {
+          "label": "Contacts",
+          "href": "#contacts"
+        }
       ],
       "ctaLabel": "Get a Quote",
       "ctaHref": "#calculator",
@@ -677,7 +1352,7 @@
     },
     "hero": {
       "eyebrow": "Turkey & China: road, air, sea",
-      "title": "Turnkey cargo delivery from Turkey and China",
+      "title": "Cargo delivery from Turkey and China",
       "subtitle": "BASS CARGO provides reliable commercial and consolidated shipping to Russia, Belarus, Kazakhstan, Kyrgyzstan, the EU and the Balkans with clear terms and dedicated support.",
       "primaryCta": "Calculate Shipping",
       "primaryHref": "#calculator",
@@ -688,6 +1363,141 @@
         "Consolidated LTL and full truckloads",
         "Warehouse inspection in Istanbul",
         "Coverage across CIS, Russia and the EU"
+      ],
+      "rotatingWords": [
+        "Road freight & full truckloads",
+        "Scheduled air cargo flights",
+        "Sea container lines",
+        "Consolidated B2B cargo"
+      ],
+      "hubCards": [
+        {
+          "badge": "ISTANBUL HUB / IST",
+          "modes": "Air / Road",
+          "fromLabel": "Origin",
+          "fromCode": "IST",
+          "fromSub": "Aksaray, Fatih",
+          "arcLabel": "4 corridors",
+          "toLabel": "Destination",
+          "toCode": "RU / KZ / KG / EU",
+          "toSub": "Warehouse intake",
+          "footerLeft": "N 41.0068, E 28.9475",
+          "footerRight": "Scheduled departures"
+        },
+        {
+          "badge": "CHINA CORRIDOR / CN",
+          "modes": "Road / Sea",
+          "fromLabel": "China factories",
+          "fromCode": "CN",
+          "fromSub": "Consolidation",
+          "arcLabel": "Containers & FTL",
+          "toLabel": "Delivery",
+          "toCode": "RU / BY",
+          "toSub": "Direct lines",
+          "footerLeft": "Packaging check",
+          "footerRight": "LTL & full loads"
+        }
+      ],
+      "networkLabel": "Interactive corridor map: hover or tap a country",
+      "turkeySegment": {
+        "code": "TR / IST",
+        "name": "TURKEY",
+        "hub": "Primary Hub: Istanbul (Aksaray, Fatih)",
+        "badge": "PRIMARY ORIGIN HUB",
+        "modes": [
+          "Air",
+          "Road",
+          "Consolidation"
+        ],
+        "statusText": "Turkey (Istanbul): scheduled direct departures to all 6 destination regions"
+      },
+      "chinaSegment": {
+        "code": "CN",
+        "name": "CHINA",
+        "hub": "Factory pickup & consolidation",
+        "badge": "SECOND HUB",
+        "modes": [
+          "Road",
+          "Sea"
+        ],
+        "statusText": "China: direct road freight and sea container lines to Russia & Belarus"
+      },
+      "destinationsLabel": "Destination regions",
+      "destinations": [
+        {
+          "id": "dest-ru",
+          "routeId": "tr-ru-by",
+          "origins": [
+            "tr",
+            "cn"
+          ],
+          "code": "RU",
+          "name": "Russia",
+          "sub": "Moscow & regions",
+          "modes": "Road / Air / Sea",
+          "statusText": "Turkey & China -> Russia: scheduled trucks, air cargo & containers"
+        },
+        {
+          "id": "dest-kz",
+          "routeId": "tr-kz",
+          "origins": [
+            "tr"
+          ],
+          "code": "KZ",
+          "name": "Kazakhstan",
+          "sub": "Almaty & regions",
+          "modes": "Road / Air",
+          "statusText": "Turkey -> Kazakhstan: commercial & wholesale shipments to Almaty"
+        },
+        {
+          "id": "dest-by",
+          "routeId": "tr-ru-by",
+          "origins": [
+            "tr",
+            "cn"
+          ],
+          "code": "BY",
+          "name": "Belarus",
+          "sub": "Minsk",
+          "modes": "Road / Air / Sea",
+          "statusText": "Turkey & China -> Belarus: consolidated LTL & full truckloads"
+        },
+        {
+          "id": "dest-kg",
+          "routeId": "tr-kg",
+          "origins": [
+            "tr"
+          ],
+          "code": "KG",
+          "name": "Kyrgyzstan",
+          "sub": "Bishkek",
+          "modes": "Road / Air",
+          "statusText": "Turkey -> Kyrgyzstan: fast multi-factory consolidation to Bishkek"
+        },
+        {
+          "id": "dest-eu",
+          "routeId": "tr-eu-balkans",
+          "origins": [
+            "tr"
+          ],
+          "code": "EU",
+          "name": "EU Countries",
+          "sub": "European Union",
+          "modes": "Road / Air",
+          "statusText": "Turkey -> EU: direct road & express air freight across Europe"
+        },
+        {
+          "id": "dest-blk",
+          "routeId": "tr-eu-balkans",
+          "origins": [
+            "tr"
+          ],
+          "code": "BLK",
+          "name": "Balkans",
+          "sub": "Albania, Macedonia, Kosovo",
+          "modes": "Road / Air",
+          "statusText": "Turkey -> Balkans: reliable regional corridors with clear transit times"
+        }
       ]
     },
     "routes": {
@@ -702,7 +1512,14 @@
           "destination": "Russia & Belarus",
           "title": "From Turkey to Russia & Belarus",
           "summary": "Scheduled shipments of apparel, footwear, fabrics, hardware, and commercial stock from our Istanbul hub.",
-          "modes": ["Road", "Air"]
+          "modes": [
+            "Road",
+            "Air"
+          ],
+          "originCode": "tr",
+          "detail": "Intake and piece-count at our Istanbul (Aksaray) warehouse, palletizing, export paperwork, and delivery across Russia and Belarus.",
+          "fromCode": "IST",
+          "toCode": "MOW / MSQ"
         },
         {
           "id": "tr-kz",
@@ -710,7 +1527,14 @@
           "destination": "Kazakhstan",
           "title": "From Turkey to Kazakhstan",
           "summary": "Streamlined corridors for wholesale buyers, marketplaces, and retail chains with delivery to Almaty and regions.",
-          "modes": ["Road", "Air"]
+          "modes": [
+            "Road",
+            "Air"
+          ],
+          "originCode": "tr",
+          "detail": "Scheduled road and air departures from Istanbul to Almaty and regional hubs across Kazakhstan for wholesale and retail cargo.",
+          "fromCode": "IST",
+          "toCode": "ALA / NQZ"
         },
         {
           "id": "tr-kg",
@@ -718,7 +1542,14 @@
           "destination": "Kyrgyzstan",
           "title": "From Turkey to Kyrgyzstan",
           "summary": "Fast consolidation from Turkish factories and wholesale districts straight to Bishkek.",
-          "modes": ["Road", "Air"]
+          "modes": [
+            "Road",
+            "Air"
+          ],
+          "originCode": "tr",
+          "detail": "Multi-supplier consolidation from Turkish factories, labeling verification, and direct transit to Bishkek.",
+          "fromCode": "IST",
+          "toCode": "FRU"
         },
         {
           "id": "tr-eu-balkans",
@@ -726,7 +1557,14 @@
           "destination": "EU & Balkans",
           "title": "From Turkey to the EU & Balkans",
           "summary": "Direct road and air shipping across the European Union and the Balkans, including Albania, North Macedonia, and Kosovo.",
-          "modes": ["Road", "Air"]
+          "modes": [
+            "Road",
+            "Air"
+          ],
+          "originCode": "tr",
+          "detail": "Direct road and express air freight across EU member states, Albania, North Macedonia, and Kosovo with dedicated tracking.",
+          "fromCode": "IST",
+          "toCode": "EU / BLK"
         },
         {
           "id": "cn-ru-by",
@@ -734,9 +1572,22 @@
           "destination": "Russia & Belarus",
           "title": "From China to Russia & Belarus",
           "summary": "Direct sourcing logistics from Chinese manufacturers with cost-balanced road and sea container lines.",
-          "modes": ["Road", "Sea"]
+          "modes": [
+            "Road",
+            "Sea"
+          ],
+          "originCode": "cn",
+          "detail": "Factory pickup in China, packaging inspection, LTL consolidation, and cost-balanced road or sea container transit.",
+          "fromCode": "CN",
+          "toCode": "MOW / MSQ"
         }
-      ]
+      ],
+      "filters": {
+        "all": "All corridors (5)",
+        "tr": "From Turkey (4)",
+        "cn": "From China (1)"
+      },
+      "detailsLabel": "Corridor scope"
     },
     "services": {
       "eyebrow": "Tailored freight solutions",
@@ -828,10 +1679,26 @@
       "eyebrow": "Scale in numbers",
       "title": "Verified monthly volume",
       "items": [
-        { "value": "1500", "suffix": "+", "label": "air shipments per month" },
-        { "value": "3000", "suffix": "+", "label": "road shipments per month" },
-        { "value": "20", "suffix": "", "label": "years in logistics" },
-        { "value": "39", "suffix": "", "label": "destination countries" }
+        {
+          "value": "1500",
+          "suffix": "+",
+          "label": "air shipments per month"
+        },
+        {
+          "value": "3000",
+          "suffix": "+",
+          "label": "road shipments per month"
+        },
+        {
+          "value": "20",
+          "suffix": "",
+          "label": "years in logistics"
+        },
+        {
+          "value": "39",
+          "suffix": "",
+          "label": "destination countries"
+        }
       ]
     },
     "calculatorPlaceholder": {
@@ -841,7 +1708,11 @@
       "primaryCta": "Jump to contacts (demo)",
       "primaryHref": "#contacts",
       "secondaryCta": "Show demo notice",
-      "demoNotice": "Prototype demo mode: the interactive rate calculator and demo enquiry form arrive in the next slice; external contacts are disabled."
+      "demoNotice": "Prototype demo mode: the interactive rate calculator and demo enquiry form arrive in the next slice; external contacts are disabled.",
+      "previewCorridorLabel": "Shipping corridor (demo preview)",
+      "previewWeightLabel": "Sample weight",
+      "previewVolumeLabel": "Sample volume",
+      "previewTag": "DEMO TELEMETRY PREVIEW"
     },
     "contacts": {
       "eyebrow": "Offices & contact",
@@ -861,9 +1732,18 @@
       "emailValue": "demo@example.com",
       "phonesLabel": "Office phones (placeholders)",
       "phones": [
-        { "city": "Istanbul", "value": "+90 (555) 000-00-01 [DEMO]" },
-        { "city": "Moscow", "value": "+7 (900) 000-00-02 [DEMO]" },
-        { "city": "Almaty", "value": "+7 (700) 000-00-03 [DEMO]" }
+        {
+          "city": "Istanbul",
+          "value": "+90 (555) 000-00-01 [DEMO]"
+        },
+        {
+          "city": "Moscow",
+          "value": "+7 (900) 000-00-02 [DEMO]"
+        },
+        {
+          "city": "Almaty",
+          "value": "+7 (700) 000-00-03 [DEMO]"
+        }
       ]
     },
     "footer": {

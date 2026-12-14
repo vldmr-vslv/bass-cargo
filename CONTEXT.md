@@ -1,6 +1,6 @@
 # Bass Cargo
 
-**Version:** 0.2.0 (2026-12-13)
+**Version:** 0.2.1 (2026-12-14)
 
 Словарь предметной области проекта переноса сайта **Bass Cargo** (`https://bass-cargo.com`) с WordPress/Elementor на статическую сборку Astro с Decap CMS, страницей **Brandbook** и комплектом передачи заказчику.
 
@@ -28,7 +28,7 @@ _Avoid_: Translation, Lang
 _Avoid_: Tariff table, Quote backend
 
 **BrandTokens**:
-Единый набор CSS-токенов бренда **Bass Cargo**: родная синяя палитра (`#283566`, `#161e3b`, `#3b5099`) и шрифт `Lexend` в сочетании с чистой модульной геометрией из референса клиента (белый фон `#ffffff`, горизонтальные капсулы `1px` с круглыми иконками, медальоны статистики, тонированные в синий фото-панели и радиальные круги), без бронзового `#986424` и грубых рамок старого сайта.
+Единый набор CSS-токенов бренда **Bass Cargo**: родная синяя палитра (`#283566`, `#161e3b`, `#3b5099`, глубокий тёмный `#070f18`, светлый воздух `#ffffff` и контур `#d8e4f2`), шрифт `Lexend`, строгие архитектурные скругления (`3..6px`), контейнер `1400px` и примитивы карточек, капсул `1px`, кнопок с бликом и стеклянных панелей, без бронзового `#986424` и грубых рамок старого сайта.
 
 **Brandbook** ("Брендбук"):
 Живая русскоязычная страница `/brandbook` внутри Astro-проекта на реальных **BrandTokens** сайта (6 разделов: логотип, палитра, типографика, фирменная геометрия, фотостиль, UI-компоненты; со стилями `@media print` для сохранения в PDF из браузера) плюс техническое описание дизайн-системы в репозитории.
@@ -39,5 +39,6 @@ _Avoid_: Styleguide PDF
 
 ## History
 
+- 0.2.1 (2026-12-14): synced BrandTokens definition with approved Prototype motion redesign
 - 0.2.0 (2026-12-13): replaced Test Homepage with Prototype and added Locale, FreightCalculator, Brandbook, and HandoverPackage
 - 0.1.0 (2026-12-11): initial domain glossary seeded from Bedrock lead audit and site snapshot

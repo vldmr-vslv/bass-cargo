@@ -1,6 +1,6 @@
 # Bass Cargo
 
-**Version:** 1.0.0 (2026-12-13)
+**Version:** 1.0.1 (2026-12-14)
 
 Source of truth for what this project is and isn't. Feature-level specs live in
 the local issue tracker and detail one slice each; this file stays at the
@@ -23,8 +23,8 @@ Bass Cargo (международная карго-доставка из Турц
 
 ## Key decisions
 
-- Стек: Astro + чистый CSS на **BrandTokens** + минимальный нативный JS (`< 2 КБ`) для **FreightCalculator** и демо-формы, чтобы исключить лишний рантайм и удержать мобильный `PageSpeed >= 90`.
-- Визуальная система: родная синяя палитра (`#283566`, `#161e3b`, `#3b5099`) и шрифт `Lexend` соединяются с чистой модульной геометрией референса клиента (белый фон, капсулы `1px` с круглыми иконками, медальоны цифр, синяя тонировка фото-панелей, радиальные круги), без бронзового цвета и толстых рамок старого сайта.
+- Стек: Astro + чистый CSS на **BrandTokens** + лёгкий нативный JS без сторонних UI-фреймворков (инерционный скролл, скролл-переходы, интерактивная мини-карта маршрутов, **FreightCalculator** и демо-форма), чтобы исключить тяжёлый рантайм и удержать мобильный `PageSpeed >= 90`.
+- Визуальная система: родная синяя палитра (`#283566`, `#161e3b`, `#3b5099`, тёмный `#070f18`), шрифт `Lexend` и строгая архитектурная геометрия (`3..6px`, без бронзового `#986424` и толстых рамок старого сайта): стеклянная шапка с дропдауном флагов **Locale**, широкоформатный видео-Hero со скролл-шторкой наезда секции `#routes`, интерактивная мини-карта сегментов стран с эмблемой Турции в `#routes`, многоскоростной параллакс карточек в `#services`, дневное фото стамбульского хаба `BASS CARGO` в `#mission` и плавающий виджет мессенджеров.
 - Хостинг, админ-панель и передача: GitHub Free + Cloudflare Pages Free со встроенным OAuth и единым многоязычным документом контента для автономной работы у клиента за `0 $/мес` (ADR-0001).
 - Закрытые данные по лиду, контакты ЛПР и референсные материалы сторонних компаний хранятся только локально вне Git, чтобы репозиторий можно было безопасно открыть заказчику на GitHub.
 
@@ -49,5 +49,6 @@ Bass Cargo (международная карго-доставка из Турц
 
 ## History
 
+- 1.0.1 (2026-12-14): synced visual system and client JS description in Key decisions with approved Prototype motion redesign
 - 1.0.0 (2026-12-13): updated scope to 4-locale Astro Prototype + FreightCalculator, Brandbook, Decap CMS auto-rebuild, and zero-cost Cloudflare Pages HandoverPackage
 - 0.1.0 (2026-12-11): seeded project spec from Bedrock lead Bass Cargo (`https://bass-cargo.com`)

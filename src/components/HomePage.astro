@@ -4,13 +4,60 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BrandLogo from './BrandLogo.astro';
 import ValueIcon from './ValueIcon.astro';
 import Picture from './Picture.astro';
-import type { HomepageViewModel } from '../lib/content';
+import RouteSegmentStage from './RouteSegmentStage.astro';
+import LocaleFlag from './LocaleFlag.astro';
+import type { HomepageViewModel, Locale } from '../lib/content';
+
+const LOCALE_NATIVE_NAMES: Record<Locale, string> = {
+  ru: 'Русский',
+  tr: 'Türkçe',
+  kk: 'Қазақша',
+  en: 'English',
+};
+
+const UI_CONTROLS: Record<
+  Locale,
+  {
+    chatOpen: string;
+    chatClose: string;
+  }
+> = {
+  ru: {
+    chatOpen: 'Открыть мессенджеры',
+    chatClose: 'Закрыть мессенджеры',
+  },
+  tr: {
+    chatOpen: 'Mesajlaşma kanalları',
+    chatClose: 'Kapat',
+  },
+  kk: {
+    chatOpen: 'Мессенджерлерді ашу',
+    chatClose: 'Жабу',
+  },
+  en: {
+    chatOpen: 'Open chat channels',
+    chatClose: 'Close chat channels',
+  },
+};
 
 interface Props {
   page: HomepageViewModel;
 }
 
 const { page } = Astro.props;
+const ui = UI_CONTROLS[page.locale];
+const [istHub] = page.hero.hubCards;
+
+// Group the 6 service items (3 segments + 3 pillars) into 3 vertical columns for multi-speed parallax
+const allServiceCards = [
+  ...page.services.segments.map((item, i) => ({ ...item, idx: `0${i + 1}` })),
+  ...page.services.pillars.map((item, i) => ({ ...item, idx: `0${i + 4}` })),
+];
+const serviceColumns = [
+  { speed: -36, items: [allServiceCards[0], allServiceCards[3]] },
+  { speed: 46, items: [allServiceCards[1], allServiceCards[4]] },
+  { speed: -24, items: [allServiceCards[2], allServiceCards[5]] },
+];
 ---
 
 <BaseLayout
@@ -22,11 +69,10 @@ const { page } = Astro.props;
 >
   <link slot="head" rel="preload" as="image" href="/images/hero-plane.avif" type="image/avif" />
 
-  <header class="site-header" id="top">
+  <header class="site-header" id="top" data-site-header data-scrolled="false" data-over-light="false">
     <div class="container header-inner">
       <a class="brand-link" href={page.path} aria-label={page.brand.name}>
         <BrandLogo />
-        <span class="brand-word-cargo">CARGO</span>
       </a>
 
       <nav class="nav-desktop" aria-label={page.header.menuLabel}>
@@ -36,22 +82,33 @@ const { page } = Astro.props;
       </nav>
 
       <div class="header-actions">
-        <nav class="locale-switcher" aria-label={page.header.localeLabel}>
-          {page.alternates.map((alt) => (
-            <a
-              class="locale-link"
-              href={alt.href}
-              lang={alt.locale}
-              hreflang={alt.locale}
-              aria-current={alt.locale === page.locale ? 'page' : undefined}
-            >
-              {alt.label}
-            </a>
-          ))}
-        </nav>
+        <details class="lang-dropdown" data-lang-dropdown>
+          <summary class="lang-trigger" aria-label={page.header.localeLabel}>
+            <LocaleFlag locale={page.locale} />
+            <span class="lang-trigger-code">{page.locale.toUpperCase()}</span>
+            <svg class="lang-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <div class="lang-menu" aria-label={page.header.localeLabel}>
+            {page.alternates.map((alt) => (
+              <a
+                class="lang-option"
+                href={alt.href}
+                lang={alt.locale}
+                hreflang={alt.locale}
+                aria-current={alt.locale === page.locale ? 'page' : undefined}
+              >
+                <LocaleFlag locale={alt.locale} />
+                <span class="lang-option-name">{LOCALE_NATIVE_NAMES[alt.locale]}</span>
+                <span class="lang-option-code">{alt.label}</span>
+              </a>
+            ))}
+          </div>
+        </details>
 
-        <a class="btn btn-primary header-cta" href={page.header.ctaHref}>
-          {page.header.ctaLabel}
+        <a class="btn btn-on-dark btn-glare header-cta" href={page.header.ctaHref} data-magnetic>
+          <span>{page.header.ctaLabel}</span>
         </a>
 
         <button
@@ -62,7 +119,7 @@ const { page } = Astro.props;
           aria-controls="mobile-nav"
           aria-label={page.header.menuLabel}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
           </svg>
         </button>
@@ -70,312 +127,491 @@ const { page } = Astro.props;
     </div>
 
     <div class="nav-mobile" id="mobile-nav" data-mobile-nav hidden>
-      <div class="container">
-        <nav class="nav-mobile-list" aria-label={page.header.menuLabel}>
-          {page.header.nav.map((item) => (
-            <a class="nav-link" href={item.href}>{item.label}</a>
-          ))}
-        </nav>
-        <a class="btn btn-primary" href={page.header.ctaHref}>{page.header.ctaLabel}</a>
-      </div>
+      <nav class="nav-mobile-list" aria-label={page.header.menuLabel}>
+        {page.header.nav.map((item) => (
+          <a class="nav-link" href={item.href}>{item.label}</a>
+        ))}
+      </nav>
+      <a class="btn btn-on-dark btn-glare" href={page.header.ctaHref}>{page.header.ctaLabel}</a>
     </div>
   </header>
 
   <main id="main-content">
-    <section class="hero-section has-rings">
-      <div class="rings-decor rings-decor--hero" aria-hidden="true"></div>
-      <div class="container hero-grid">
-        <div>
-          <span class="badge">{page.hero.eyebrow}</span>
-          <h1 class="hero-title">{page.hero.title}</h1>
-          <p class="hero-subtitle">{page.hero.subtitle}</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href={page.hero.primaryHref}>{page.hero.primaryCta}</a>
-            <a class="btn btn-secondary" href={page.hero.secondaryHref}>{page.hero.secondaryCta}</a>
-          </div>
-          <ul class="hero-highlights">
-            {page.hero.highlights.map((item) => (
-              <li>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                  <path d="M5 12.5l4.2 4.2L19 7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <div class="hero-scroll-track" data-hero-track>
+    <section class="hero-pin-stage" data-hero-stage>
+      <div class="hero-backdrop" data-hero-backdrop>
+        <Picture
+          name="hero-plane"
+          alt={page.hero.imageAlt}
+          width={1536}
+          height={1024}
+          eager={true}
+        />
+        <video
+          class="hero-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+          poster="/images/hero-plane.webp"
+          aria-hidden="true"
+        >
+          <source src="/videos/hero-bg.webm" type="video/webm" />
+          <source src="/videos/hero-bg.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-curtain-dim" aria-hidden="true"></div>
 
-        <div class="hero-media">
-          <Picture
-            name="hero-plane"
-            alt={page.hero.imageAlt}
-            width={1200}
-            height={800}
-            eager={true}
-          />
+      <div class="container hero-body">
+        <div class="hero-main-grid">
+          <div class="hero-copy-col" data-hero-copy>
+            <div class="hero-eyebrow">
+              <span class="hero-eyebrow-rule" aria-hidden="true"></span>
+              <span>{page.hero.eyebrow}</span>
+              <span class="hero-rotator-sep" aria-hidden="true">/</span>
+              <span class="hero-rotator" data-rotator>
+                {page.hero.rotatingWords.map((word, idx) => (
+                  <span class={`hero-rotator-item${idx === 0 ? ' is-active' : ''}`}>{word}</span>
+                ))}
+              </span>
+            </div>
+
+            <h1 class="hero-title">{page.hero.title}</h1>
+            <p class="hero-subtitle">{page.hero.subtitle}</p>
+
+            <div class="hero-actions">
+              <a class="btn btn-on-dark btn-glare" href={page.hero.primaryHref} data-magnetic>
+                <span>{page.hero.primaryCta}</span>
+              </a>
+              <a class="btn btn-glass" href={page.hero.secondaryHref} data-magnetic>
+                {page.hero.secondaryCta}
+              </a>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
 
-    <section class="section section-subtle" id="routes">
-      <div class="container">
-        <div class="section-header">
-          <p class="section-eyebrow">{page.routes.eyebrow}</p>
-          <h2 class="section-title">{page.routes.title}</h2>
-          <span class="section-rule" aria-hidden="true"></span>
-          <p class="section-lead">{page.routes.lead}</p>
+      <div class="container hero-metrics-wrap">
+        <div class="hero-metrics-grid">
+          {page.stats.items.map((stat) => (
+            <div class="hero-metric-card">
+              <div class="hero-metric-num" data-count-target={stat.value}>
+                <span>{stat.value}</span>{stat.suffix && <span class="hero-metric-suffix">{stat.suffix}</span>}
+              </div>
+              <span class="hero-metric-label">{stat.label}</span>
+            </div>
+          ))}
         </div>
+      </div>
 
-        <div class="routes-grid">
-          {page.routes.items.map((route) => (
-            <article class="card route-card" data-route-id={route.id}>
-              <div>
-                <div class="route-flow">{route.origin} -&gt; {route.destination}</div>
-                <h3 class="route-title">{route.title}</h3>
-                <p class="route-summary">{route.summary}</p>
-              </div>
-              <div class="route-footer">
-                <div class="route-modes">
-                  {route.modes.map((mode) => (
-                    <span class="badge">{mode}</span>
-                  ))}
-                </div>
-                <a class="route-link" href="#calculator">{page.routes.ctaLabel}</a>
-              </div>
-            </article>
+      <div class="kinetic-marquee" aria-label={page.routes.eyebrow}>
+        <div class="marquee-track" data-marquee-track>
+          {[0, 1].map(() => (
+            <>
+              {page.routes.items.map((r) => (
+                <>
+                  <span class="marquee-item">
+                    <span class="hud-dot" aria-hidden="true"></span>
+                    <strong>{r.fromCode} -&gt; {r.toCode}</strong>
+                    <span>{r.title}</span>
+                  </span>
+                  <span class="marquee-sep" aria-hidden="true"></span>
+                </>
+              ))}
+            </>
           ))}
         </div>
       </div>
     </section>
+    </div>
 
-    <section class="section" id="services">
+    <section class="section curtain-stage curtain-stage--routes" id="routes" data-curtain>
       <div class="container">
-        <div class="section-header">
+        <div class="routes-sticky-layout">
+          <aside class="routes-sticky-aside" data-reveal>
+            <div class="section-header">
+              <p class="section-eyebrow">{page.routes.eyebrow}</p>
+              <h2 class="section-title">{page.routes.title}</h2>
+              <span class="section-rule" aria-hidden="true"></span>
+              <p class="section-lead">{page.routes.lead}</p>
+            </div>
+
+            <div class="route-filters" role="group" aria-label={page.routes.eyebrow}>
+              <button class="route-filter-btn is-active" type="button" data-route-filter="all">
+                {page.routes.filters.all}
+              </button>
+              <button class="route-filter-btn" type="button" data-route-filter="tr">
+                {page.routes.filters.tr}
+              </button>
+              <button class="route-filter-btn" type="button" data-route-filter="cn">
+                {page.routes.filters.cn}
+              </button>
+            </div>
+
+            <div class="stack-progress-card" aria-hidden="true">
+              <div>
+                <span class="stack-progress-num" data-active-route-num>01</span>
+                <span class="stack-progress-total"> / 05</span>
+              </div>
+              <span class="stack-progress-title" data-active-route-title>{page.routes.items[0].title}</span>
+            </div>
+
+            <RouteSegmentStage page={page} />
+          </aside>
+
+          <div class="routes-stack-col" data-routes-grid>
+            {page.routes.items.map((route, idx) => {
+              const isNavy = idx === 0;
+              const isRoyal = route.originCode === 'cn';
+              const cardTone = isNavy
+                ? ' route-card--dark route-card--navy'
+                : isRoyal
+                  ? ' route-card--dark route-card--royal'
+                  : '';
+              return (
+                <article
+                  id={`route-card-${route.id}`}
+                  class={`route-card${cardTone}`}
+                  data-route-id={route.id}
+                  data-route-origin={route.originCode}
+                  data-route-title={route.title}
+                  data-route-codes={`${route.fromCode} -> ${route.toCode}`}
+                  data-route-modes={route.modes.join('|')}
+                  data-stack-card
+                  style={`--stack-index: ${idx}; view-transition-name: route-card-${route.id}`}
+                >
+                  <div>
+                    <div class="route-card-head">
+                      <span class="route-pill-code">{route.origin} -&gt; {route.destination}</span>
+                      <span class="route-index">0{idx + 1}</span>
+                    </div>
+
+                    <div class="route-trajectory" aria-hidden="true">
+                      <span class="route-hub-code">{route.fromCode}</span>
+                      <span class="route-track">
+                        <span class="route-track-dot route-track-dot--start"></span>
+                        <svg class="route-track-svg">
+                          <line x1="0" y1="50%" x2="100%" y2="50%" class="route-track-line" />
+                        </svg>
+                        <span class="route-track-dot route-track-dot--end"></span>
+                      </span>
+                      <span class="route-hub-code">{route.toCode}</span>
+                    </div>
+
+                    <h3 class="route-title">{route.title}</h3>
+                    <p class="route-summary">{route.summary}</p>
+
+                    <div class="route-detail-panel" id={`detail-${route.id}`} data-open="false">
+                      <div class="route-detail-inner">
+                        <p class="route-detail-text">{route.detail}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="route-footer">
+                    <div class="route-modes">
+                      {route.modes.map((mode) => (
+                        <span class="badge">{mode}</span>
+                      ))}
+                    </div>
+                    <div class="route-actions">
+                      <button
+                        class="route-detail-btn"
+                        type="button"
+                        data-route-toggle={`detail-${route.id}`}
+                        aria-expanded="false"
+                        aria-controls={`detail-${route.id}`}
+                      >
+                        {page.routes.detailsLabel}
+                      </button>
+                      <a class="route-link" href="#calculator" data-select-corridor={route.id}>
+                        <span>{page.routes.ctaLabel}</span>
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-dark curtain-stage curtain-stage--services" id="services" data-services-stage data-curtain>
+      <div class="container">
+        <div class="section-header" data-reveal>
           <p class="section-eyebrow">{page.services.eyebrow}</p>
           <h2 class="section-title">{page.services.title}</h2>
           <span class="section-rule" aria-hidden="true"></span>
           <p class="section-lead">{page.services.lead}</p>
         </div>
 
-        <div class="services-grid">
-          {page.services.segments.map((seg) => (
-            <article class="card media-card">
-              <div class="media-frame media-frame--tinted">
-                <Picture name={seg.image} alt={seg.title} width={640} height={420} />
-              </div>
-              <div class="media-card-body">
-                <h3 class="media-card-title">{seg.title}</h3>
-                <p class="media-card-text">{seg.text}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div class="services-grid">
-          {page.services.pillars.map((pillar) => (
-            <article class="card media-card">
-              <div class="media-frame media-frame--tinted">
-                <Picture name={pillar.image} alt={pillar.title} width={640} height={420} />
-              </div>
-              <div class="media-card-body">
-                <h3 class="media-card-title">{pillar.title}</h3>
-                <p class="media-card-text">{pillar.text}</p>
-              </div>
-            </article>
+        <div class="services-parallax-cols">
+          {serviceColumns.map((col) => (
+            <div class="services-col" data-col-speed={col.speed}>
+              {col.items.map((card) => (
+                <article class="photo-banner" data-parallax-window data-reveal>
+                  <div class="photo-banner-media" data-parallax-media>
+                    <Picture name={card.image} alt={card.title} width={640} height={420} />
+                  </div>
+                  <span class="photo-banner-idx">{card.idx}</span>
+                  <div class="photo-banner-body">
+                    <h3 class="photo-banner-title">{card.title}</h3>
+                    <p class="photo-banner-text">{card.text}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
           ))}
         </div>
       </div>
     </section>
 
-    <section class="section section-subtle has-rings" id="mission">
-      <div class="rings-decor rings-decor--mission" aria-hidden="true"></div>
+    <section class="section curtain-stage curtain-stage--mission" id="mission" data-curtain>
       <div class="container">
-        <div class="mission-split">
-          <div>
-            <div class="section-header">
-              <p class="section-eyebrow">{page.mission.eyebrow}</p>
-              <h2 class="section-title">{page.mission.title}</h2>
-              <span class="section-rule" aria-hidden="true"></span>
-              <p class="section-lead">{page.mission.lead}</p>
-            </div>
-
-            <div class="mission-blocks">
-              <div class="card mission-box">
-                <h3 class="mission-box-label">{page.mission.missionLabel}</h3>
-                <p class="mission-box-text">{page.mission.missionText}</p>
+        <div class="mission-sticky-grid">
+          <div class="mission-scroll-col">
+            <div data-reveal>
+              <div class="section-header">
+                <p class="section-eyebrow">{page.mission.eyebrow}</p>
+                <h2 class="section-title">{page.mission.title}</h2>
+                <span class="section-rule" aria-hidden="true"></span>
+                <p class="section-lead">{page.mission.lead}</p>
               </div>
-              <div class="card mission-box">
-                <h3 class="mission-box-label">{page.mission.visionLabel}</h3>
-                <p class="mission-box-text">{page.mission.visionText}</p>
-              </div>
-            </div>
-          </div>
 
-          <div class="mission-photo">
-            <Picture
-              name="mission-hub"
-              alt={page.mission.imageAlt}
-              width={720}
-              height={860}
-            />
-          </div>
-        </div>
-
-        <div class="values-wrap">
-          <div class="section-header">
-            <p class="section-eyebrow">{page.values.eyebrow}</p>
-            <h2 class="section-title">{page.values.title}</h2>
-            <span class="section-rule" aria-hidden="true"></span>
-            <p class="section-lead">{page.values.lead}</p>
-          </div>
-
-          <div class="values-grid">
-            {page.values.items.map((val) => (
-              <article class="pill">
-                <span class="pill-icon">
-                  <ValueIcon name={val.icon} />
-                </span>
-                <div>
-                  <h3 class="value-title">{val.title}</h3>
-                  <p class="value-text">{val.text}</p>
+              <div class="mission-blocks">
+                <div class="mission-box">
+                  <h3 class="mission-box-label">{page.mission.missionLabel}</h3>
+                  <p class="mission-box-text">{page.mission.missionText}</p>
                 </div>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div class="stats-wrap">
-          <div class="section-header">
-            <p class="section-eyebrow">{page.stats.eyebrow}</p>
-            <h2 class="section-title">{page.stats.title}</h2>
-            <span class="section-rule" aria-hidden="true"></span>
-          </div>
-
-          <div class="stats-grid">
-            {page.stats.items.map((stat) => (
-              <div class="medallion">
-                <div class="medallion-badge">
-                  <span>{stat.value}</span>
-                  {stat.suffix && <span>{stat.suffix}</span>}
+                <div class="mission-box mission-box--white">
+                  <h3 class="mission-box-label">{page.mission.visionLabel}</h3>
+                  <p class="mission-box-text">{page.mission.visionText}</p>
                 </div>
-                <p class="medallion-label">{stat.label}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="calculator">
-      <div class="container">
-        <div class="cta-band">
-          <p class="section-eyebrow">{page.calculatorPlaceholder.eyebrow}</p>
-          <h2 class="section-title">{page.calculatorPlaceholder.title}</h2>
-          <p class="cta-band-text">{page.calculatorPlaceholder.text}</p>
-          <div class="cta-band-actions">
-            <a class="btn btn-on-dark" href={page.calculatorPlaceholder.primaryHref}>
-              {page.calculatorPlaceholder.primaryCta}
-            </a>
-            <button
-              class="btn btn-accent"
-              type="button"
-              data-demo-trigger
-              data-demo-target="calc-demo-notice"
-            >
-              {page.calculatorPlaceholder.secondaryCta}
-            </button>
-          </div>
-          <div class="demo-notice" id="calc-demo-notice" role="status" hidden>
-            {page.calculatorPlaceholder.demoNotice}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-subtle" id="contacts">
-      <div class="container">
-        <div class="section-header">
-          <p class="section-eyebrow">{page.contacts.eyebrow}</p>
-          <h2 class="section-title">{page.contacts.title}</h2>
-          <span class="section-rule" aria-hidden="true"></span>
-          <p class="section-lead">{page.contacts.lead}</p>
-        </div>
-
-        <div class="contacts-grid">
-          <div class="card contact-card">
-            <div>
-              <h3 class="contact-block-label">{page.contacts.istanbulLabel}</h3>
-              <p class="contact-address">{page.contacts.istanbulAddress}</p>
             </div>
 
             <div>
-              <h3 class="contact-block-label">{page.contacts.phonesLabel}</h3>
-              <ul class="contact-phones">
-                {page.contacts.phones.map((phone) => (
-                  <li>
-                    <span>{phone.city}</span>
-                    <strong>{phone.value}</strong>
-                  </li>
+              <div class="section-header" data-reveal>
+                <p class="section-eyebrow">{page.values.eyebrow}</p>
+                <h2 class="section-title">{page.values.title}</h2>
+                <span class="section-rule" aria-hidden="true"></span>
+                <p class="section-lead">{page.values.lead}</p>
+              </div>
+
+              <div class="values-grid-single">
+                {page.values.items.map((val, idx) => (
+                  <article class="pill" data-reveal style={`--delay: ${idx * 60}ms`}>
+                    <span class="pill-icon">
+                      <ValueIcon name={val.icon} />
+                    </span>
+                    <div>
+                      <h3 class="value-title">{val.title}</h3>
+                      <p class="value-text">{val.text}</p>
+                    </div>
+                  </article>
                 ))}
-              </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="mission-sticky-visual" data-reveal>
+            <svg class="mission-rings-svg" viewBox="0 0 700 700" fill="none" aria-hidden="true">
+              <circle cx="350" cy="350" r="180" stroke="#d8e4f2" stroke-width="1" />
+              <circle cx="350" cy="350" r="260" stroke="#d8e4f2" stroke-width="1" stroke-dasharray="6 6" class="orbit-slow" />
+              <circle cx="350" cy="350" r="335" stroke="#d8e4f2" stroke-width="1" />
+            </svg>
+
+            <div class="mission-duotone-frame" data-parallax-window>
+              <div class="mission-duotone-media" data-parallax-media>
+                <Picture
+                  name="mission-hub"
+                  alt={page.mission.imageAlt}
+                  width={920}
+                  height={1024}
+                />
+              </div>
+              <div class="mission-duotone-scrim" aria-hidden="true"></div>
+              <div class="mission-floating-hud">
+                <div>
+                  <span class="mission-hud-eyebrow">BASS CARGO / ISTANBUL HUB</span>
+                  <span class="mission-hud-sub">Aksaray, Fatih / {istHub.toSub}</span>
+                </div>
+                <span class="pulse-dot" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-dark curtain-stage curtain-stage--finale" data-curtain>
+      <div class="container">
+        <div class="calc-stage" id="calculator" data-reveal>
+          <div class="calc-stage-grid">
+            <div>
+              <p class="section-eyebrow">{page.calculatorPlaceholder.eyebrow}</p>
+              <h2 class="section-title">{page.calculatorPlaceholder.title}</h2>
+              <p class="cta-band-text">{page.calculatorPlaceholder.text}</p>
+              <div class="cta-band-actions">
+                <a class="btn btn-on-dark btn-glare" href={page.calculatorPlaceholder.primaryHref} data-magnetic>
+                  <span>{page.calculatorPlaceholder.primaryCta}</span>
+                </a>
+                <button
+                  class="btn btn-glass"
+                  type="button"
+                  data-demo-trigger
+                  data-demo-target="calc-demo-notice"
+                >
+                  {page.calculatorPlaceholder.secondaryCta}
+                </button>
+              </div>
+              <div class="demo-notice" id="calc-demo-notice" role="status" hidden>
+                {page.calculatorPlaceholder.demoNotice}
+              </div>
             </div>
 
-            <div>
-              <h3 class="contact-block-label">{page.contacts.emailLabel}</h3>
-              <p class="contact-address">{page.contacts.emailValue}</p>
+            <div class="calc-preview-panel">
+              <div class="calc-preview-head">
+                <span>{page.calculatorPlaceholder.previewTag}</span>
+                <span class="hud-dot" aria-hidden="true"></span>
+              </div>
+              <div>
+                <label class="calc-field-label" for="corridor-preview-select">
+                  {page.calculatorPlaceholder.previewCorridorLabel}
+                </label>
+                <select class="calc-field-dark" id="corridor-preview-select" data-corridor-select>
+                  {page.routes.items.map((r) => (
+                    <option value={r.id}>{r.fromCode} -&gt; {r.toCode}: {r.title}</option>
+                  ))}
+                </select>
+              </div>
+              <div class="calc-preview-two">
+                <div>
+                  <label class="calc-field-label" for="weight-preview-input">
+                    {page.calculatorPlaceholder.previewWeightLabel}
+                  </label>
+                  <input class="calc-field-dark" id="weight-preview-input" type="text" value="250 kg [DEMO]" readonly />
+                </div>
+                <div>
+                  <label class="calc-field-label" for="volume-preview-input">
+                    {page.calculatorPlaceholder.previewVolumeLabel}
+                  </label>
+                  <input class="calc-field-dark" id="volume-preview-input" type="text" value="1.8 m3 [DEMO]" readonly />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="contacts">
+          <div class="section-header" data-reveal>
+            <p class="section-eyebrow">{page.contacts.eyebrow}</p>
+            <h2 class="section-title">{page.contacts.title}</h2>
+            <span class="section-rule" aria-hidden="true"></span>
+            <p class="section-lead">{page.contacts.lead}</p>
+          </div>
+
+          <div class="contacts-grid">
+            <div class="contact-card-dark" data-reveal>
+              <div>
+                <h3 class="contact-block-label">{page.contacts.istanbulLabel}</h3>
+                <p class="contact-address">{page.contacts.istanbulAddress}</p>
+              </div>
+
+              <div>
+                <h3 class="contact-block-label">{page.contacts.phonesLabel}</h3>
+                <ul class="contact-phones">
+                  {page.contacts.phones.map((phone) => (
+                    <li>
+                      <span>{phone.city}</span>
+                      <strong>{phone.value}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h3 class="contact-block-label">{page.contacts.emailLabel}</h3>
+                <p class="contact-address">{page.contacts.emailValue}</p>
+              </div>
+
+              <div>
+                <h3 class="contact-block-label">{page.contacts.channelsLabel}</h3>
+                <div class="contact-channels">
+                  <button
+                    class="btn btn-on-dark btn-glare"
+                    type="button"
+                    data-demo-trigger
+                    data-demo-target="contacts-demo-notice"
+                  >
+                    {page.contacts.whatsappLabel}
+                  </button>
+                  <button
+                    class="btn btn-glass"
+                    type="button"
+                    data-demo-trigger
+                    data-demo-target="contacts-demo-notice"
+                  >
+                    {page.contacts.telegramLabel}
+                  </button>
+                </div>
+                <div class="demo-notice" id="contacts-demo-notice" role="status" hidden>
+                  {page.contacts.demoReply}
+                </div>
+              </div>
             </div>
 
-            <div>
-              <h3 class="contact-block-label">{page.contacts.channelsLabel}</h3>
+            <div class="map-card-dark" data-reveal style="--delay: 100ms">
+              <div class="map-radar" data-map-preview>
+                <svg class="map-radar-svg" viewBox="0 0 500 330" fill="none" aria-hidden="true">
+                  <circle cx="250" cy="165" r="56" stroke="#6f89ea" stroke-width="1" />
+                  <circle cx="250" cy="165" r="108" stroke="#d8e4f2" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="4 4" />
+                  <circle cx="250" cy="165" r="158" stroke="#d8e4f2" stroke-opacity="0.2" stroke-width="1" />
+                  <line x1="0" y1="165" x2="500" y2="165" stroke="#d8e4f2" stroke-opacity="0.14" />
+                  <line x1="250" y1="0" x2="250" y2="330" stroke="#d8e4f2" stroke-opacity="0.14" />
+                </svg>
+                <div class="map-radar-sweep" aria-hidden="true"></div>
+
+                <div class="map-radar-top">
+                  <span class="hud-mode-tag">{page.contacts.istanbulLabel}</span>
+                  <span class="map-radar-status">
+                    <span class="hud-dot" aria-hidden="true"></span>
+                    <span>RADAR ACTIVE</span>
+                  </span>
+                </div>
+
+                <div class="map-radar-center">
+                  <span class="map-center-pin" aria-hidden="true"></span>
+                  <p class="map-radar-address">{page.contacts.istanbulAddress}</p>
+                </div>
+
+                <div class="map-radar-bottom">
+                  <span>N {page.contacts.mapLat}, E {page.contacts.mapLng}</span>
+                  <span>IST HUB / AKSARAY</span>
+                </div>
+              </div>
+
+              <div class="map-frame-wrap" data-map-stage hidden></div>
+
               <div class="contact-channels">
                 <button
-                  class="btn btn-primary"
+                  class="btn btn-on-dark btn-glare"
                   type="button"
-                  data-demo-trigger
-                  data-demo-target="contacts-demo-notice"
+                  data-map-toggle
+                  data-lat={page.contacts.mapLat}
+                  data-lng={page.contacts.mapLng}
+                  data-map-title={page.contacts.istanbulLabel}
+                  data-show-label={page.contacts.mapShowLabel}
+                  data-hide-label={page.contacts.mapHideLabel}
+                  aria-expanded="false"
+                  data-magnetic
                 >
-                  {page.contacts.whatsappLabel}
-                </button>
-                <button
-                  class="btn btn-secondary"
-                  type="button"
-                  data-demo-trigger
-                  data-demo-target="contacts-demo-notice"
-                >
-                  {page.contacts.telegramLabel}
+                  {page.contacts.mapShowLabel}
                 </button>
               </div>
-              <div class="demo-notice demo-notice--light" id="contacts-demo-notice" role="status" hidden>
-                {page.contacts.demoReply}
-              </div>
-            </div>
-          </div>
-
-          <div class="card map-card">
-            <div class="map-preview" data-map-preview>
-              <span class="badge">{page.contacts.istanbulLabel}</span>
-              <p class="contact-address">{page.contacts.istanbulAddress}</p>
-              <span class="map-coords">
-                {page.contacts.mapLat}, {page.contacts.mapLng}
-              </span>
-            </div>
-
-            <div class="map-frame-wrap" data-map-stage hidden></div>
-
-            <div class="contact-channels">
-              <button
-                class="btn btn-primary"
-                type="button"
-                data-map-toggle
-                data-lat={page.contacts.mapLat}
-                data-lng={page.contacts.mapLng}
-                data-map-title={page.contacts.istanbulLabel}
-                data-show-label={page.contacts.mapShowLabel}
-                data-hide-label={page.contacts.mapHideLabel}
-                aria-expanded="false"
-              >
-                {page.contacts.mapShowLabel}
-              </button>
             </div>
           </div>
         </div>
@@ -386,9 +622,8 @@ const { page } = Astro.props;
   <footer class="site-footer">
     <div class="container">
       <div class="footer-inner">
-        <a class="brand-link brand-link--light" href="#top" aria-label={page.brand.name}>
+        <a class="brand-link" href="#top" aria-label={page.brand.name}>
           <BrandLogo />
-          <span class="brand-word-cargo">CARGO</span>
         </a>
 
         <nav class="footer-nav" aria-label={page.header.menuLabel}>
@@ -412,6 +647,57 @@ const { page } = Astro.props;
       </div>
     </div>
   </footer>
+
+  <div class="chat-hub" data-chat-hub>
+    <div class="chat-demo-toast" data-chat-toast role="status" hidden>
+      {page.contacts.demoReply}
+    </div>
+
+    <button
+      class="chat-mini wa"
+      type="button"
+      data-chat-channel="WhatsApp"
+      aria-label="WhatsApp"
+    >
+      <span class="tag">WhatsApp</span>
+      <span class="bub">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51l-.57-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.42.25-.7.25-1.29.18-1.42-.08-.12-.28-.2-.57-.34zM12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.43-9.88 9.89-9.88a9.82 9.82 0 0 1 6.99 2.9 9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.43 9.88-9.88 9.88zm8.41-18.29A11.8 11.8 0 0 0 12.04 0C5.46 0 .1 5.35.1 11.93c0 2.1.55 4.16 1.6 5.97L0 24l6.25-1.64a11.93 11.93 0 0 0 5.79 1.47c6.58 0 11.94-5.35 11.94-11.93 0-3.18-1.24-6.18-3.53-8.4z" />
+        </svg>
+      </span>
+    </button>
+
+    <button
+      class="chat-mini tg"
+      type="button"
+      data-chat-channel="Telegram"
+      aria-label="Telegram"
+    >
+      <span class="tag">Telegram</span>
+      <span class="bub">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M11.94 0A12 12 0 1 0 24 12 12 12 0 0 0 12 0h-.06zm4.97 7.22c.1 0 .32.03.46.14a.5.5 0 0 1 .17.33c.02.09.04.3.02.47-.18 1.9-.96 6.5-1.36 8.63-.17.9-.5 1.2-.82 1.23-.7.06-1.23-.46-1.9-.9-1.06-.7-1.65-1.13-2.68-1.8-1.19-.78-.42-1.21.26-1.91.18-.18 3.25-2.98 3.31-3.23a.24.24 0 0 0-.06-.21c-.07-.06-.17-.04-.25-.02-.1.02-1.79 1.14-5.06 3.34-.48.33-.91.49-1.3.48-.43-.01-1.25-.24-1.87-.44-.75-.24-1.35-.37-1.3-.79.03-.21.33-.43.9-.66 3.5-1.52 5.83-2.53 7-3.01 3.33-1.39 4.02-1.63 4.48-1.64z" />
+        </svg>
+      </span>
+    </button>
+
+    <button
+      class="chat-main"
+      type="button"
+      data-chat-toggle
+      data-open-label={ui.chatOpen}
+      data-close-label={ui.chatClose}
+      aria-expanded="false"
+      aria-label={ui.chatOpen}
+    >
+      <svg class="ico-chat" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-3 9H7a1 1 0 0 1 0-2h10a1 1 0 0 1 0 2zm0-4H7a1 1 0 0 1 0-2h10a1 1 0 0 1 0 2z" />
+      </svg>
+      <svg class="ico-x" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  </div>
 
   <script src="/scripts/homepage.js" defer></script>
 </BaseLayout>

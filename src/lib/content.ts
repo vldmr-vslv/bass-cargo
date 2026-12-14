@@ -26,11 +26,49 @@ export interface NavItem {
 
 export interface RouteItem {
   id: string;
+  originCode: 'tr' | 'cn';
+  fromCode: string;
+  toCode: string;
   origin: string;
   destination: string;
   title: string;
   summary: string;
+  detail: string;
   modes: string[];
+}
+
+export interface HeroOriginSegment {
+  code: string;
+  name: string;
+  hub: string;
+  badge: string;
+  modes: string[];
+  statusText: string;
+}
+
+export interface HeroDestinationSegment {
+  id: string;
+  routeId: string;
+  origins: ('tr' | 'cn')[];
+  code: string;
+  name: string;
+  sub: string;
+  modes: string;
+  statusText: string;
+}
+
+export interface HubTelemetryCard {
+  badge: string;
+  modes: string;
+  fromLabel: string;
+  fromCode: string;
+  fromSub: string;
+  arcLabel: string;
+  toLabel: string;
+  toCode: string;
+  toSub: string;
+  footerLeft: string;
+  footerRight: string;
 }
 
 export interface SegmentItem {
@@ -75,13 +113,26 @@ export interface LocaleContent {
     secondaryCta: string;
     secondaryHref: string;
     imageAlt: string;
+    rotatingWords: string[];
     highlights: string[];
+    hubCards: [HubTelemetryCard, HubTelemetryCard];
+    networkLabel: string;
+    turkeySegment: HeroOriginSegment;
+    chinaSegment: HeroOriginSegment;
+    destinationsLabel: string;
+    destinations: HeroDestinationSegment[];
   };
   routes: {
     eyebrow: string;
     title: string;
     lead: string;
     ctaLabel: string;
+    detailsLabel: string;
+    filters: {
+      all: string;
+      tr: string;
+      cn: string;
+    };
     items: RouteItem[];
   };
   services: {
@@ -120,6 +171,10 @@ export interface LocaleContent {
     primaryHref: string;
     secondaryCta: string;
     demoNotice: string;
+    previewCorridorLabel: string;
+    previewWeightLabel: string;
+    previewVolumeLabel: string;
+    previewTag: string;
   };
   contacts: {
     eyebrow: string;
@@ -236,6 +291,12 @@ export function validateContentDocument(doc: unknown): asserts doc is ContentDoc
       if (!entry[section] || typeof entry[section] !== 'object') {
         throw new Error(`Missing section "${section}" in locale "${locale}"`);
       }
+    }
+    if (!Array.isArray(entry.hero?.rotatingWords) || entry.hero.rotatingWords.length < 3) {
+      throw new Error(`Locale "${locale}" must define at least 3 hero rotatingWords`);
+    }
+    if (!Array.isArray(entry.hero?.destinations) || entry.hero.destinations.length !== 6) {
+      throw new Error(`Locale "${locale}" must define 6 hero destination segments`);
     }
     if (!Array.isArray(entry.routes?.items) || entry.routes.items.length !== 5) {
       throw new Error(`Locale "${locale}" must define 5 routes`);

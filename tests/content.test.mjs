@@ -38,6 +38,9 @@ test('getHomepageContent returns localized data, alternates, 5 routes, 6 values,
     assert.equal(page.path, LOCALE_PATHS[locale]);
     assert.equal(page.alternates.length, 4);
     assert.equal(page.routes.items.length, 5);
+    assert.ok(page.hero.rotatingWords.length >= 3);
+    assert.ok(page.routes.filters.all && page.routes.filters.tr && page.routes.filters.cn);
+    assert.ok(page.routes.items.every((r) => (r.originCode === 'tr' || r.originCode === 'cn') && r.detail.length > 10));
     assert.equal(page.values.items.length, 6);
     assert.deepEqual(
       page.stats.items.map((s) => s.value),
