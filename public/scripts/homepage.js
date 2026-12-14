@@ -16,9 +16,11 @@
 
   if (smoothScrollEnabled) {
     requestAnimationFrame(() => {
-      currentScrollY = window.scrollY;
-      targetScrollY = window.scrollY;
-      lastProgrammaticY = Math.round(window.scrollY);
+      if (!inertiaRaf) {
+        currentScrollY = window.scrollY;
+        targetScrollY = window.scrollY;
+        lastProgrammaticY = Math.round(window.scrollY);
+      }
     });
   }
 
@@ -181,13 +183,14 @@
   const routeSegmentStage = document.querySelector('[data-route-segment-stage]');
   const parallaxWindows = [...document.querySelectorAll('[data-parallax-window]')].map((win) => ({
     win,
+    sec: win.closest('section'),
     media: win.querySelector('[data-parallax-media]'),
   }));
   const lightSections = ['#routes', '#mission']
     .map((sel) => document.querySelector(sel))
     .filter(Boolean);
   const marqueeTrack = document.querySelector('[data-marquee-track]');
-  const marqueeAnim = !reducedMotion && marqueeTrack?.getAnimations ? marqueeTrack.getAnimations()[0] : null;
+  let marqueeAnim = null;
 
   const withViewTransition = (mutate) => {
     if (!reducedMotion && typeof document.startViewTransition === 'function') {
@@ -366,9 +369,10 @@
     }
   };
 
-  let prevY = window.scrollY;
+  let prevY = 0;
   let ticking = false;
   let velocityDecayTimer = 0;
+  let stackScaled = false;
 
   const updateScrollChoreography = (immediate = false) => {
     ticking = false;
@@ -421,6 +425,7 @@
         if (top <= 220) currentIdx = i;
       });
       if (isDesktop) {
+        stackScaled = true;
         visibleCards.forEach((card, i) => {
           if (i + 1 < visibleCards.length) {
             const overlap = Math.min(1, Math.max(0, 1 - (cardTops[i + 1] - cardTops[i]) / 340));
@@ -429,6 +434,9 @@
             card.style.setProperty('--stack-scale', '1');
           }
         });
+      } else if (stackScaled) {
+        stackScaled = false;
+        visibleCards.forEach((card) => card.style.setProperty('--stack-scale', '1'));
       }
       if (visibleCards[currentIdx]) {
         const activeCard = visibleCards[currentIdx];
@@ -451,9 +459,16 @@
         }
       }
 
-      // 5. Inner Photo Window Parallax (batched reads -> writes)
+      // 5. Inner Photo Window Parallax (skip offscreen content-visibility sections, batch reads -> writes)
+      const secBounds = new Map();
+      const isSectionNear = (sec) => {
+        if (!sec) return true;
+        if (!secBounds.has(sec)) secBounds.set(sec, sec.getBoundingClientRect());
+        const sr = secBounds.get(sec);
+        return sr.bottom >= -120 && sr.top <= vh + 120;
+      };
       const parallaxMeasurements = parallaxWindows
-        .filter((item) => item.media)
+        .filter((item) => item.media && isSectionNear(item.sec))
         .map((item) => ({ media: item.media, rect: item.win.getBoundingClientRect() }));
       for (const { media, rect } of parallaxMeasurements) {
         if (rect.bottom < -80 || rect.top > vh + 80) continue;
@@ -462,7 +477,10 @@
       }
 
       // 6. Scroll-velocity boost on Kinetic Marquee
-      if (marqueeAnim) {
+      if (!marqueeAnim && marqueeTrack?.getAnimations && delta !== 0) {
+        marqueeAnim = marqueeTrack.getAnimations()[0] || null;
+      }
+      if (marqueeAnim && delta !== 0) {
         const boost = Math.min(4.2, 1 + Math.abs(delta) / 24);
         marqueeAnim.playbackRate = boost;
         clearTimeout(velocityDecayTimer);
@@ -491,17 +509,26 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
 
-  // Defer background hero video fetch until after first paint/load so LCP & TBT stay fast
+  // Defer background hero video: after load on desktop, on first interaction on mobile (<960px) so 4G LCP/SpeedIndex/TBT stay fast
   const heroVideo = document.querySelector('[data-hero-video]');
   if (heroVideo && !reducedMotion && !(navigator.connection && navigator.connection.saveData)) {
+    let videoStarted = false;
     const startHeroVideo = () => {
+      if (videoStarted) return;
+      videoStarted = true;
       heroVideo.preload = 'auto';
       heroVideo.play().catch(() => {});
     };
-    if (document.readyState === 'complete') {
-      setTimeout(startHeroVideo, 150);
+    if (window.innerWidth >= 960) {
+      if (document.readyState === 'complete') {
+        setTimeout(startHeroVideo, 150);
+      } else {
+        window.addEventListener('load', () => setTimeout(startHeroVideo, 150), { once: true });
+      }
     } else {
-      window.addEventListener('load', () => setTimeout(startHeroVideo, 150), { once: true });
+      for (const evt of ['scroll', 'touchstart', 'pointerdown']) {
+        window.addEventListener(evt, startHeroVideo, { once: true, passive: true });
+      }
     }
   }
 
@@ -518,6 +545,7 @@
       const targetEl = document.querySelector(href);
       if (!targetEl) return;
       e.preventDefault();
+      root.classList.add('js-anchor-nav');
       const offset = 76;
       const dest = window.scrollY + targetEl.getBoundingClientRect().top - offset;
       smoothScrollTo(dest);
@@ -825,29 +853,31 @@
     );
     document.querySelectorAll('[data-reveal]').forEach((el) => revealObs.observe(el));
 
-    const countObs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const el = entry.target;
-          countObs.unobserve(el);
-          const target = Number(el.getAttribute('data-count-target') || '0');
-          const numSpan = el.querySelector('span');
-          if (!numSpan || !target) return;
-          const start = performance.now();
-          const duration = 1100;
-          const step = (now) => {
-            const p = Math.min(1, (now - start) / duration);
-            const eased = 1 - Math.pow(1 - p, 3);
-            numSpan.textContent = String(Math.round(target * eased));
-            if (p < 1) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
-        });
-      },
-      { threshold: 0.3 }
-    );
-    document.querySelectorAll('[data-count-target]').forEach((el) => countObs.observe(el));
+    if (window.innerWidth >= 960) {
+      const countObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            countObs.unobserve(el);
+            const target = Number(el.getAttribute('data-count-target') || '0');
+            const numSpan = el.querySelector('span');
+            if (!numSpan || !target) return;
+            const start = performance.now();
+            const duration = 1100;
+            const step = (now) => {
+              const p = Math.min(1, (now - start) / duration);
+              const eased = 1 - Math.pow(1 - p, 3);
+              numSpan.textContent = String(Math.round(target * eased));
+              if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          });
+        },
+        { threshold: 0.3 }
+      );
+      document.querySelectorAll('[data-count-target]').forEach((el) => countObs.observe(el));
+    }
   }
 
   // Click-to-Load Istanbul Google Maps iframe
