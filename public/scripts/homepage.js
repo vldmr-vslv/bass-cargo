@@ -759,19 +759,6 @@
     });
   });
 
-  const corridorSelect = document.querySelector('[data-corridor-select]');
-  const calcNotice = document.getElementById('calc-demo-notice');
-  document.querySelectorAll('[data-select-corridor]').forEach((link) => {
-    link.addEventListener('click', () => {
-      const routeId = link.getAttribute('data-select-corridor');
-      if (corridorSelect && routeId) corridorSelect.value = routeId;
-      if (calcNotice) calcNotice.removeAttribute('hidden');
-    });
-  });
-  if (corridorSelect && calcNotice) {
-    corridorSelect.addEventListener('change', () => calcNotice.removeAttribute('hidden'));
-  }
-
   // Spotlight on Stack Cards & Magnetic CTAs
   if (!reducedMotion) {
     stackCards.forEach((card) => {

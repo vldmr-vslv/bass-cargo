@@ -94,6 +94,60 @@ export interface PhoneItem {
   value: string;
 }
 
+export type TransportMode = 'auto' | 'air' | 'sea';
+
+export interface FreightTariffs {
+  currency: string;
+  volumetricKgPerM3: Record<TransportMode, number>;
+  rates: Record<string, Partial<Record<TransportMode, { days: [number, number]; perKg: [number, number] }>>>;
+}
+
+export interface EnquiryFormContent {
+  title: string;
+  nameLabel: string;
+  phoneLabel: string;
+  emailLabel: string;
+  messageLabel: string;
+  submitLabel: string;
+  nameError: string;
+  messageError: string;
+  phoneError: string;
+  emailError: string;
+  demoNotice: string;
+}
+
+export interface CalculatorContent {
+  eyebrow: string;
+  title: string;
+  text: string;
+  disclaimer: string;
+  panelTag: string;
+  routeLabel: string;
+  modeLabel: string;
+  modes: Record<TransportMode, string>;
+  weightLabel: string;
+  weightPlaceholder: string;
+  volumeLabel: string;
+  volumePlaceholder: string;
+  emptyResult: string;
+  weightError: string;
+  volumeError: string;
+  densityUnit: string;
+  densityLabel: string;
+  daysLabel: string;
+  daysUnit: string;
+  priceLabel: string;
+  basisLabel: string;
+  basisWeight: string;
+  basisVolume: string;
+  toEnquiryLabel: string;
+  toWhatsappLabel: string;
+  whatsappDemoNotice: string;
+  summaryTemplate: string;
+  form: EnquiryFormContent;
+  tariffs: FreightTariffs;
+}
+
 export interface LocaleContent {
   seo: { title: string; description: string };
   brand: { name: string; tagline: string };
@@ -163,19 +217,7 @@ export interface LocaleContent {
     title: string;
     items: StatItem[];
   };
-  calculatorPlaceholder: {
-    eyebrow: string;
-    title: string;
-    text: string;
-    primaryCta: string;
-    primaryHref: string;
-    secondaryCta: string;
-    demoNotice: string;
-    previewCorridorLabel: string;
-    previewWeightLabel: string;
-    previewVolumeLabel: string;
-    previewTag: string;
-  };
+  calculator: CalculatorContent;
   contacts: {
     eyebrow: string;
     title: string;
@@ -225,7 +267,7 @@ const REQUIRED_SECTIONS: (keyof LocaleContent)[] = [
   'mission',
   'values',
   'stats',
-  'calculatorPlaceholder',
+  'calculator',
   'contacts',
   'footer',
 ];
@@ -276,6 +318,25 @@ function collectStrings(node: unknown, out: string[] = [], key = ''): string[] {
   return out;
 }
 
+const isPair = (v: unknown): v is [number, number] =>
+  Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number' && n > 0) && v[0] <= v[1];
+
+// Every route needs at least one priced mode, and every priced mode a volumetric factor.
+function validateTariffs(tariffs: FreightTariffs, routeIds: string[], locale: string): void {
+  for (const id of routeIds) {
+    const modes = Object.entries(tariffs?.rates?.[id] ?? {});
+    if (modes.length === 0) throw new Error(`Locale "${locale}" has no tariffs for route "${id}"`);
+    for (const [mode, rate] of modes) {
+      if (!(tariffs.volumetricKgPerM3?.[mode as TransportMode] > 0)) {
+        throw new Error(`Locale "${locale}" has no volumetric factor for mode "${mode}"`);
+      }
+      if (!isPair(rate?.days) || !isPair(rate?.perKg)) {
+        throw new Error(`Locale "${locale}" has an invalid tariff for "${id}" / "${mode}"`);
+      }
+    }
+  }
+}
+
 export function validateContentDocument(doc: unknown): asserts doc is ContentDocument {
   if (!doc || typeof doc !== 'object') {
     throw new Error('Content document must be an object');
@@ -313,6 +374,11 @@ export function validateContentDocument(doc: unknown): asserts doc is ContentDoc
     if (!Array.isArray(entry.contacts?.phones) || entry.contacts.phones.length === 0) {
       throw new Error(`Locale "${locale}" must define at least 1 phone entry`);
     }
+    validateTariffs(
+      (entry as LocaleContent).calculator.tariffs,
+      (entry as LocaleContent).routes.items.map((r) => r.id),
+      locale
+    );
     const statValues = entry.stats?.items?.map((s) => s.value) ?? [];
     if (statValues.join(',') !== EXPECTED_STATS.join(',')) {
       throw new Error(`Locale "${locale}" stats must match ${EXPECTED_STATS.join(',')}`);
@@ -332,6 +398,12 @@ export function validateContentDocument(doc: unknown): asserts doc is ContentDoc
         throw new Error(`Forbidden reference marker "${word}" found in locale "${locale}"`);
       }
     }
+  }
+
+  // One tariff table for all Locales (ADR-0001): a locale that drifts from ru is a content error.
+  const [first, ...rest] = SUPPORTED_LOCALES.map((l) => JSON.stringify((record[l] as LocaleContent).calculator.tariffs));
+  if (rest.some((t) => t !== first)) {
+    throw new Error('Calculator tariffs must be identical in every locale');
   }
 }
 

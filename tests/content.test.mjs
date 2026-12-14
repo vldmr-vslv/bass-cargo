@@ -48,3 +48,25 @@ test('getHomepageContent returns localized data, alternates, 5 routes, 6 values,
     );
   }
 });
+
+test('calculator tariffs: every route is priced, and a locale that drifts or lacks a route is rejected', () => {
+  const raw = JSON.parse(readFileSync(new URL('../src/content/homepage.json', import.meta.url), 'utf8'));
+  for (const locale of SUPPORTED_LOCALES) {
+    const { tariffs, modes } = getHomepageContent(locale).calculator;
+    for (const route of raw[locale].routes.items) {
+      for (const mode of Object.keys(tariffs.rates[route.id])) assert.ok(modes[mode], `${locale}/${route.id}/${mode} has a label`);
+    }
+  }
+
+  const drifted = structuredClone(raw);
+  drifted.en.calculator.tariffs.rates['tr-kz'].auto.perKg = [9, 10];
+  assert.throws(() => validateContentDocument(drifted), /identical in every locale/);
+
+  const unpriced = structuredClone(raw);
+  for (const locale of SUPPORTED_LOCALES) delete unpriced[locale].calculator.tariffs.rates['tr-kg'];
+  assert.throws(() => validateContentDocument(unpriced), /no tariffs for route "tr-kg"/);
+
+  const inverted = structuredClone(raw);
+  for (const locale of SUPPORTED_LOCALES) inverted[locale].calculator.tariffs.rates['tr-kz'].air.days = [9, 3];
+  assert.throws(() => validateContentDocument(inverted), /invalid tariff/);
+});

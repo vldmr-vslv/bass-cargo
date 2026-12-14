@@ -6,7 +6,7 @@ import ValueIcon from './ValueIcon.astro';
 import Picture from './Picture.astro';
 import RouteSegmentStage from './RouteSegmentStage.astro';
 import LocaleFlag from './LocaleFlag.astro';
-import type { HomepageViewModel, Locale } from '../lib/content';
+import type { HomepageViewModel, Locale, TransportMode } from '../lib/content';
 
 const LOCALE_NATIVE_NAMES: Record<Locale, string> = {
   ru: 'Русский',
@@ -47,6 +47,20 @@ interface Props {
 const { page } = Astro.props;
 const ui = UI_CONTROLS[page.locale];
 const [istHub] = page.hero.hubCards;
+
+// FreightCalculator: the first route is selected on load; the browser script takes over from there.
+const calc = page.calculator;
+const firstModes = Object.keys(calc.tariffs.rates[page.routes.items[0].id]) as TransportMode[];
+const firstMode = firstModes[0];
+// ponytail: empty until the client gives a real WhatsApp number; calculator.js then opens wa.me instead of the demo text.
+const WHATSAPP_NUMBER = '';
+const calcConfig = JSON.stringify({
+  tariffs: calc.tariffs,
+  summaryTemplate: calc.summaryTemplate,
+  daysUnit: calc.daysUnit,
+  basis: { weight: calc.basisWeight, volume: calc.basisVolume },
+  whatsappNumber: WHATSAPP_NUMBER,
+});
 
 // Group the 6 service items (3 segments + 3 pillars) into 3 vertical columns for multi-speed parallax
 const allServiceCards = [
@@ -326,7 +340,7 @@ const serviceColumns = [
                       >
                         {page.routes.detailsLabel}
                       </button>
-                      <a class="route-link" href="#calculator" data-select-corridor={route.id}>
+                      <a class="route-link" href="#calculator" data-select-route={route.id}>
                         <span>{page.routes.ctaLabel}</span>
                       </a>
                     </div>
@@ -450,59 +464,148 @@ const serviceColumns = [
     <section class="section section-dark curtain-stage curtain-stage--finale" data-curtain>
       <div class="container">
         <div class="calc-stage" id="calculator" data-reveal>
-          <div class="calc-stage-grid">
-            <div>
-              <p class="section-eyebrow">{page.calculatorPlaceholder.eyebrow}</p>
-              <h2 class="section-title">{page.calculatorPlaceholder.title}</h2>
-              <p class="cta-band-text">{page.calculatorPlaceholder.text}</p>
-              <div class="cta-band-actions">
-                <a class="btn btn-on-dark btn-glare" href={page.calculatorPlaceholder.primaryHref} data-magnetic>
-                  <span>{page.calculatorPlaceholder.primaryCta}</span>
-                </a>
-                <button
-                  class="btn btn-glass"
-                  type="button"
-                  data-demo-trigger
-                  data-demo-target="calc-demo-notice"
-                >
-                  {page.calculatorPlaceholder.secondaryCta}
-                </button>
-              </div>
-              <div class="demo-notice" id="calc-demo-notice" role="status" hidden>
-                {page.calculatorPlaceholder.demoNotice}
-              </div>
-            </div>
+          <div class="calc-head">
+            <p class="section-eyebrow">{calc.eyebrow}</p>
+            <h2 class="section-title">{calc.title}</h2>
+            <p class="cta-band-text">{calc.text}</p>
+            <p class="calc-disclaimer">{calc.disclaimer}</p>
+          </div>
 
-            <div class="calc-preview-panel">
+          <div class="calc-stage-grid">
+            <div class="calc-preview-panel" data-calc data-calc-config={calcConfig}>
               <div class="calc-preview-head">
-                <span>{page.calculatorPlaceholder.previewTag}</span>
+                <span>{calc.panelTag}</span>
                 <span class="hud-dot" aria-hidden="true"></span>
               </div>
+
               <div>
-                <label class="calc-field-label" for="corridor-preview-select">
-                  {page.calculatorPlaceholder.previewCorridorLabel}
-                </label>
-                <select class="calc-field-dark" id="corridor-preview-select" data-corridor-select>
+                <label class="calc-field-label" for="calc-route">{calc.routeLabel}</label>
+                <select class="calc-field-dark" id="calc-route" data-calc-route>
                   {page.routes.items.map((r) => (
-                    <option value={r.id}>{r.fromCode} -&gt; {r.toCode}: {r.title}</option>
+                    <option value={r.id} data-title={r.title}>{r.fromCode} -&gt; {r.toCode}: {r.title}</option>
                   ))}
                 </select>
               </div>
+
+              <fieldset class="calc-modes">
+                <legend class="calc-field-label">{calc.modeLabel}</legend>
+                <div class="calc-modes-row" data-calc-modes>
+                  {(Object.keys(calc.modes) as TransportMode[]).map((mode) => (
+                    <label class="calc-mode">
+                      <input
+                        type="radio"
+                        name="calc-mode"
+                        value={mode}
+                        checked={mode === firstMode}
+                        disabled={!firstModes.includes(mode)}
+                      />
+                      <span>{calc.modes[mode]}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
               <div class="calc-preview-two">
                 <div>
-                  <label class="calc-field-label" for="weight-preview-input">
-                    {page.calculatorPlaceholder.previewWeightLabel}
-                  </label>
-                  <input class="calc-field-dark" id="weight-preview-input" type="text" value="250 kg [DEMO]" readonly />
+                  <label class="calc-field-label" for="calc-weight">{calc.weightLabel}</label>
+                  <input
+                    class="calc-field-dark"
+                    id="calc-weight"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    placeholder={calc.weightPlaceholder}
+                    aria-describedby="calc-weight-error"
+                    data-calc-weight
+                  />
+                  <p class="field-error" id="calc-weight-error" data-calc-error="weight" hidden>{calc.weightError}</p>
                 </div>
                 <div>
-                  <label class="calc-field-label" for="volume-preview-input">
-                    {page.calculatorPlaceholder.previewVolumeLabel}
-                  </label>
-                  <input class="calc-field-dark" id="volume-preview-input" type="text" value="1.8 m3 [DEMO]" readonly />
+                  <label class="calc-field-label" for="calc-volume">{calc.volumeLabel}</label>
+                  <input
+                    class="calc-field-dark"
+                    id="calc-volume"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    placeholder={calc.volumePlaceholder}
+                    aria-describedby="calc-volume-error"
+                    data-calc-volume
+                  />
+                  <p class="field-error" id="calc-volume-error" data-calc-error="volume" hidden>{calc.volumeError}</p>
                 </div>
               </div>
+
+              <div class="calc-result" aria-live="polite">
+                <p class="calc-empty" data-calc-empty>{calc.emptyResult}</p>
+                <dl class="calc-result-grid" data-calc-result hidden>
+                  <div>
+                    <dt>{calc.densityLabel}</dt>
+                    <dd><span data-out="density"></span> {calc.densityUnit}</dd>
+                  </div>
+                  <div>
+                    <dt>{calc.daysLabel}</dt>
+                    <dd data-out="days"></dd>
+                  </div>
+                  <div class="calc-result-wide">
+                    <dt>{calc.priceLabel}</dt>
+                    <dd class="calc-price" data-out="price"></dd>
+                  </div>
+                  <div class="calc-result-wide">
+                    <dt>{calc.basisLabel}</dt>
+                    <dd data-out="basis"></dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="calc-actions" data-calc-actions hidden>
+                <button class="btn btn-on-dark btn-glare" type="button" data-calc-to-enquiry>
+                  {calc.toEnquiryLabel}
+                </button>
+                <button class="btn btn-glass" type="button" data-calc-to-whatsapp>
+                  {calc.toWhatsappLabel}
+                </button>
+              </div>
+              <div class="demo-notice" role="status" data-calc-wa-notice hidden>
+                {calc.whatsappDemoNotice}
+                <strong class="calc-wa-text" data-calc-wa-text></strong>
+              </div>
             </div>
+
+            <form class="calc-preview-panel enquiry-form" id="enquiry" novalidate data-enquiry>
+              <div class="calc-preview-head">
+                <h3 class="enquiry-title">{calc.form.title}</h3>
+                <span class="hud-dot" aria-hidden="true"></span>
+              </div>
+
+              <div>
+                <label class="calc-field-label" for="enquiry-name">{calc.form.nameLabel}</label>
+                <input class="calc-field-dark" id="enquiry-name" name="name" type="text" autocomplete="name" aria-describedby="enquiry-name-error" required />
+                <p class="field-error" id="enquiry-name-error" data-enquiry-error="name" hidden>{calc.form.nameError}</p>
+              </div>
+              <div class="calc-preview-two">
+                <div>
+                  <label class="calc-field-label" for="enquiry-phone">{calc.form.phoneLabel}</label>
+                  <input class="calc-field-dark" id="enquiry-phone" name="phone" type="tel" autocomplete="tel" aria-describedby="enquiry-phone-error" />
+                  <p class="field-error" id="enquiry-phone-error" data-enquiry-error="phone" hidden>{calc.form.phoneError}</p>
+                </div>
+                <div>
+                  <label class="calc-field-label" for="enquiry-email">{calc.form.emailLabel}</label>
+                  <input class="calc-field-dark" id="enquiry-email" name="email" type="email" autocomplete="email" aria-describedby="enquiry-email-error" />
+                  <p class="field-error" id="enquiry-email-error" data-enquiry-error="email" hidden>{calc.form.emailError}</p>
+                </div>
+              </div>
+              <div>
+                <label class="calc-field-label" for="enquiry-message">{calc.form.messageLabel}</label>
+                <textarea class="calc-field-dark" id="enquiry-message" name="message" rows="5" aria-describedby="enquiry-message-error" required></textarea>
+                <p class="field-error" id="enquiry-message-error" data-enquiry-error="message" hidden>{calc.form.messageError}</p>
+              </div>
+
+              <button class="btn btn-on-dark btn-glare" type="submit" data-magnetic>
+                <span>{calc.form.submitLabel}</span>
+              </button>
+              <div class="demo-notice" role="status" data-enquiry-notice hidden>{calc.form.demoNotice}</div>
+            </form>
           </div>
         </div>
 
@@ -700,4 +803,5 @@ const serviceColumns = [
   </div>
 
   <script src="/scripts/homepage.js" defer></script>
+  <script type="module" src="/scripts/calculator.js"></script>
 </BaseLayout>

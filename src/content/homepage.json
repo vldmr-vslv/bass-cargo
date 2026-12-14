@@ -387,18 +387,171 @@
         }
       ]
     },
-    "calculatorPlaceholder": {
-      "eyebrow": "Следующий шаг",
+    "calculator": {
+      "eyebrow": "Расчёт доставки",
       "title": "Предварительный расчёт доставки",
-      "text": "Укажите маршрут, вес и объём груза, чтобы получить ориентировочную стоимость и сроки. В текущей версии прототипа форма заявки и кнопки мессенджеров работают в демо-режиме без внешних переходов.",
-      "primaryCta": "Перейти к контактам (демо)",
-      "primaryHref": "#contacts",
-      "secondaryCta": "Показать демо-подсказку",
-      "demoNotice": "Демо-режим прототипа: интерактивный калькулятор ставок и демо-форма заявки подключаются следующим этапом, внешние контакты отключены.",
-      "previewCorridorLabel": "Коридор доставки (демо-превью)",
-      "previewWeightLabel": "Пример веса",
-      "previewVolumeLabel": "Пример объёма",
-      "previewTag": "DEMO TELEMETRY PREVIEW"
+      "text": "Выберите направление и вид транспорта, укажите вес и объём груза: плотность, срок и примерная вилка стоимости считаются сразу в браузере.",
+      "disclaimer": "Расчёт ориентировочный и использует демо-тарифы [DEMO], которые настраиваются в админ-панели. Это не публичная оферта: точную цену подтвердит менеджер после уточнения груза.",
+      "panelTag": "КАЛЬКУЛЯТОР [DEMO]",
+      "routeLabel": "Направление",
+      "modeLabel": "Вид транспорта",
+      "modes": {
+        "auto": "Авто",
+        "air": "Авиа",
+        "sea": "Море"
+      },
+      "weightLabel": "Вес, кг",
+      "weightPlaceholder": "например 250",
+      "volumeLabel": "Объём, м3",
+      "volumePlaceholder": "например 1,8",
+      "emptyResult": "Введите вес и объём груза, чтобы увидеть расчёт.",
+      "weightError": "Укажите вес больше нуля",
+      "volumeError": "Укажите объём больше нуля",
+      "densityUnit": "кг/м3",
+      "densityLabel": "Плотность",
+      "daysLabel": "Срок",
+      "daysUnit": "дн.",
+      "priceLabel": "Ориентировочная вилка",
+      "basisLabel": "Тариф считается по",
+      "basisWeight": "фактическому весу",
+      "basisVolume": "объёмному весу",
+      "toEnquiryLabel": "Перенести в заявку",
+      "toWhatsappLabel": "Отправить в WhatsApp",
+      "whatsappDemoNotice": "Демо-режим: чат WhatsApp не открывается. Готовый текст сообщения:",
+      "summaryTemplate": "Запрос расчёта доставки. Направление: {route}. Транспорт: {mode}. Вес: {weight} кг. Объём: {volume} м3. Плотность: {density} кг/м3.",
+      "form": {
+        "title": "Запрос расчёта доставки",
+        "nameLabel": "Имя",
+        "phoneLabel": "Телефон (необязательно)",
+        "emailLabel": "Email (необязательно)",
+        "messageLabel": "Описание груза",
+        "submitLabel": "Отправить",
+        "nameError": "Укажите имя",
+        "messageError": "Опишите груз или перенесите параметры из калькулятора",
+        "phoneError": "Проверьте телефон: 7-15 цифр, допустимы +, пробелы, скобки и дефис",
+        "emailError": "Проверьте формат email",
+        "demoNotice": "Демо-режим прототипа: заявка не отправляется, данные никуда не передаются. Проверка полей пройдена."
+      },
+      "tariffs": {
+        "currency": "USD",
+        "volumetricKgPerM3": {
+          "auto": 250,
+          "air": 167,
+          "sea": 1000
+        },
+        "rates": {
+          "tr-ru-by": {
+            "auto": {
+              "days": [
+                8,
+                12
+              ],
+              "perKg": [
+                0.9,
+                1.3
+              ]
+            },
+            "air": {
+              "days": [
+                3,
+                5
+              ],
+              "perKg": [
+                3.8,
+                5.2
+              ]
+            }
+          },
+          "tr-kz": {
+            "auto": {
+              "days": [
+                10,
+                14
+              ],
+              "perKg": [
+                1,
+                1.4
+              ]
+            },
+            "air": {
+              "days": [
+                3,
+                6
+              ],
+              "perKg": [
+                4.2,
+                5.6
+              ]
+            }
+          },
+          "tr-kg": {
+            "auto": {
+              "days": [
+                12,
+                17
+              ],
+              "perKg": [
+                1.1,
+                1.5
+              ]
+            },
+            "air": {
+              "days": [
+                3,
+                6
+              ],
+              "perKg": [
+                4.4,
+                5.8
+              ]
+            }
+          },
+          "tr-eu-balkans": {
+            "auto": {
+              "days": [
+                6,
+                10
+              ],
+              "perKg": [
+                0.8,
+                1.2
+              ]
+            },
+            "air": {
+              "days": [
+                2,
+                4
+              ],
+              "perKg": [
+                3.6,
+                5
+              ]
+            }
+          },
+          "cn-ru-by": {
+            "auto": {
+              "days": [
+                18,
+                25
+              ],
+              "perKg": [
+                1.4,
+                2
+              ]
+            },
+            "sea": {
+              "days": [
+                35,
+                50
+              ],
+              "perKg": [
+                0.25,
+                0.45
+              ]
+            }
+          }
+        }
+      }
     },
     "contacts": {
       "eyebrow": "Офисы и связь",
@@ -825,18 +978,171 @@
         }
       ]
     },
-    "calculatorPlaceholder": {
-      "eyebrow": "Değerli talepleriniz",
+    "calculator": {
+      "eyebrow": "Navlun hesabı",
       "title": "Ön kargo hesaplama",
-      "text": "Rota, ağırlık ve hacim bilgilerine göre tahmini süre ve maliyet aralığını görün. Bu prototip sürümünde form ve mesajlaşma butonları harici bağlantı olmadan demo modunda çalışır.",
-      "primaryCta": "İletişim bölümüne git (demo)",
-      "primaryHref": "#contacts",
-      "secondaryCta": "Demo bilgisini göster",
-      "demoNotice": "Prototip demo modu: etkileşimli navlun hesaplayıcı ve demo talep formu bir sonraki aşamada eklenir, harici numaralar devre dışıdır.",
-      "previewCorridorLabel": "Teslimat hattı (demo önizleme)",
-      "previewWeightLabel": "Örnek ağırlık",
-      "previewVolumeLabel": "Örnek hacim",
-      "previewTag": "DEMO TELEMETRY PREVIEW"
+      "text": "Rotayı ve taşıma türünü seçin, yükün ağırlığını ve hacmini girin: yoğunluk, süre ve tahmini fiyat aralığı tarayıcıda anında hesaplanır.",
+      "disclaimer": "Hesaplama yaklaşıktır ve yönetim panelinden ayarlanan demo tarifelere [DEMO] dayanır. Bu bir teklif değildir: kesin fiyatı yük detayları netleştikten sonra yetkili teyit eder.",
+      "panelTag": "HESAPLAYICI [DEMO]",
+      "routeLabel": "Rota",
+      "modeLabel": "Taşıma türü",
+      "modes": {
+        "auto": "Kara yolu",
+        "air": "Hava yolu",
+        "sea": "Deniz yolu"
+      },
+      "weightLabel": "Ağırlık, kg",
+      "weightPlaceholder": "örn. 250",
+      "volumeLabel": "Hacim, m3",
+      "volumePlaceholder": "örn. 1,8",
+      "emptyResult": "Hesabı görmek için yükün ağırlığını ve hacmini girin.",
+      "weightError": "Sıfırdan büyük bir ağırlık girin",
+      "volumeError": "Sıfırdan büyük bir hacim girin",
+      "densityUnit": "kg/m3",
+      "densityLabel": "Yoğunluk",
+      "daysLabel": "Süre",
+      "daysUnit": "gün",
+      "priceLabel": "Tahmini fiyat aralığı",
+      "basisLabel": "Ücret şuna göre hesaplanır",
+      "basisWeight": "gerçek ağırlık",
+      "basisVolume": "hacimsel ağırlık",
+      "toEnquiryLabel": "Talebe aktar",
+      "toWhatsappLabel": "WhatsApp ile gönder",
+      "whatsappDemoNotice": "Demo modu: WhatsApp açılmaz. Hazır mesaj metni:",
+      "summaryTemplate": "Navlun hesaplama talebi. Rota: {route}. Taşıma: {mode}. Ağırlık: {weight} kg. Hacim: {volume} m3. Yoğunluk: {density} kg/m3.",
+      "form": {
+        "title": "Navlun hesaplama talebi",
+        "nameLabel": "Ad",
+        "phoneLabel": "Telefon (isteğe bağlı)",
+        "emailLabel": "E-posta (isteğe bağlı)",
+        "messageLabel": "Yük açıklaması",
+        "submitLabel": "Gönder",
+        "nameError": "Adınızı girin",
+        "messageError": "Yükü açıklayın veya hesaplayıcıdaki bilgileri aktarın",
+        "phoneError": "Telefonu kontrol edin: 7-15 rakam, +, boşluk, parantez ve tire kullanılabilir",
+        "emailError": "E-posta biçimini kontrol edin",
+        "demoNotice": "Prototip demo modu: talep gönderilmez, veriler hiçbir yere iletilmez. Alan kontrolü başarılı."
+      },
+      "tariffs": {
+        "currency": "USD",
+        "volumetricKgPerM3": {
+          "auto": 250,
+          "air": 167,
+          "sea": 1000
+        },
+        "rates": {
+          "tr-ru-by": {
+            "auto": {
+              "days": [
+                8,
+                12
+              ],
+              "perKg": [
+                0.9,
+                1.3
+              ]
+            },
+            "air": {
+              "days": [
+                3,
+                5
+              ],
+              "perKg": [
+                3.8,
+                5.2
+              ]
+            }
+          },
+          "tr-kz": {
+            "auto": {
+              "days": [
+                10,
+                14
+              ],
+              "perKg": [
+                1,
+                1.4
+              ]
+            },
+            "air": {
+              "days": [
+                3,
+                6
+              ],
+              "perKg": [
+                4.2,
+                5.6
+              ]
+            }
+          },
+          "tr-kg": {
+            "auto": {
+              "days": [
+                12,
+                17
+              ],
+              "perKg": [
+                1.1,
+                1.5
+              ]
+            },
+            "air": {
+              "days": [
+                3,
+                6
+              ],
+              "perKg": [
+                4.4,
+                5.8
+              ]
+            }
+          },
+          "tr-eu-balkans": {
+            "auto": {
+              "days": [
+                6,
+                10
+              ],
+              "perKg": [
+                0.8,
+                1.2
+              ]
+            },
+            "air": {
+              "days": [
+                2,
+                4
+              ],
+              "perKg": [
+                3.6,
+                5
+              ]
+            }
+          },
+          "cn-ru-by": {
+            "auto": {
+              "days": [
+                18,
+                25
+              ],
+              "perKg": [
+                1.4,
+                2
+              ]
+            },
+            "sea": {
+              "days": [
+                35,
+                50
+              ],
+              "perKg": [
+                0.25,
+                0.45
+              ]
+            }
+          }
+        }
+      }
     },
     "contacts": {
       "eyebrow": "Ofisler ve iletişim",
@@ -1263,18 +1569,171 @@
         }
       ]
     },
-    "calculatorPlaceholder": {
-      "eyebrow": "Келесі қадам",
+    "calculator": {
+      "eyebrow": "Жеткізу есебі",
       "title": "Жеткізудің алдын ала есебі",
-      "text": "Бағдар, салмақ және көлем бойынша болжамды мерзім мен бағаны біліңіз. Осы прототипте форма мен мессенджер түймелері сыртқы ауысуларсыз демо-режимде жұмыс істейді.",
-      "primaryCta": "Байланыс бөліміне өту (демо)",
-      "primaryHref": "#contacts",
-      "secondaryCta": "Демо-түсіндірмені көрсету",
-      "demoNotice": "Прототиптің демо-режимі: интерактивті тариф калькуляторы мен демо-өтінім формасы келесі кезеңде қосылады.",
-      "previewCorridorLabel": "Жеткізу бағыты (демо үлгі)",
-      "previewWeightLabel": "Салмақ үлгісі",
-      "previewVolumeLabel": "Көлем үлгісі",
-      "previewTag": "DEMO TELEMETRY PREVIEW"
+      "text": "Бағыт пен көлік түрін таңдап, жүктің салмағы мен көлемін енгізіңіз: тығыздық, мерзім және болжамды баға диапазоны браузерде бірден есептеледі.",
+      "disclaimer": "Есеп болжамды және әкімшілік панелінде бапталатын демо-тарифтерге [DEMO] негізделген. Бұл ресми ұсыныс емес: нақты бағаны жүк мәліметтері нақтыланғаннан кейін менеджер растайды.",
+      "panelTag": "КАЛЬКУЛЯТОР [DEMO]",
+      "routeLabel": "Бағыт",
+      "modeLabel": "Көлік түрі",
+      "modes": {
+        "auto": "Авто",
+        "air": "Әуе",
+        "sea": "Теңіз"
+      },
+      "weightLabel": "Салмақ, кг",
+      "weightPlaceholder": "мысалы 250",
+      "volumeLabel": "Көлем, м3",
+      "volumePlaceholder": "мысалы 1,8",
+      "emptyResult": "Есепті көру үшін жүктің салмағы мен көлемін енгізіңіз.",
+      "weightError": "Нөлден үлкен салмақты енгізіңіз",
+      "volumeError": "Нөлден үлкен көлемді енгізіңіз",
+      "densityUnit": "кг/м3",
+      "densityLabel": "Тығыздық",
+      "daysLabel": "Мерзімі",
+      "daysUnit": "күн",
+      "priceLabel": "Болжамды баға диапазоны",
+      "basisLabel": "Тариф есептеледі",
+      "basisWeight": "нақты салмақ бойынша",
+      "basisVolume": "көлемдік салмақ бойынша",
+      "toEnquiryLabel": "Өтінімге көшіру",
+      "toWhatsappLabel": "WhatsApp-қа жіберу",
+      "whatsappDemoNotice": "Демо-режим: WhatsApp ашылмайды. Хабарламаның дайын мәтіні:",
+      "summaryTemplate": "Жеткізу есебіне сұраныс. Бағыт: {route}. Көлік: {mode}. Салмағы: {weight} кг. Көлемі: {volume} м3. Тығыздығы: {density} кг/м3.",
+      "form": {
+        "title": "Жеткізу есебіне сұраныс",
+        "nameLabel": "Аты",
+        "phoneLabel": "Телефон (міндетті емес)",
+        "emailLabel": "Email (міндетті емес)",
+        "messageLabel": "Жүк сипаттамасы",
+        "submitLabel": "Жіберу",
+        "nameError": "Атыңызды енгізіңіз",
+        "messageError": "Жүкті сипаттаңыз немесе калькулятордағы параметрлерді көшіріңіз",
+        "phoneError": "Телефонды тексеріңіз: 7-15 цифр, +, бос орын, жақша және сызықша рұқсат етіледі",
+        "emailError": "Email пішімін тексеріңіз",
+        "demoNotice": "Прототиптің демо-режимі: өтінім жіберілмейді, деректер ешқайда берілмейді. Өрістер тексеруден өтті."
+      },
+      "tariffs": {
+        "currency": "USD",
+        "volumetricKgPerM3": {
+          "auto": 250,
+          "air": 167,
+          "sea": 1000
+        },
+        "rates": {
+          "tr-ru-by": {
+            "auto": {
+              "days": [
+                8,
+                12
+              ],
+              "perKg": [
+                0.9,
+                1.3
+              ]
+            },
+            "air": {
+              "days": [
+                3,
+                5
+              ],
+              "perKg": [
+                3.8,
+                5.2
+              ]
+            }
+          },
+          "tr-kz": {
+            "auto": {
+              "days": [
+                10,
+                14
+              ],
+              "perKg": [
+                1,
+                1.4
+              ]
+            },
+            "air": {
+              "days": [
+                3,
+                6
+              ],
+              "perKg": [
+                4.2,
+                5.6
+              ]
+            }
+          },
+          "tr-kg": {
+            "auto": {
+              "days": [
+                12,
+                17
+              ],
+              "perKg": [
+                1.1,
+                1.5
+              ]
+            },
+            "air": {
+              "days": [
+                3,
+                6
+              ],
+              "perKg": [
+                4.4,
+                5.8
+              ]
+            }
+          },
+          "tr-eu-balkans": {
+            "auto": {
+              "days": [
+                6,
+                10
+              ],
+              "perKg": [
+                0.8,
+                1.2
+              ]
+            },
+            "air": {
+              "days": [
+                2,
+                4
+              ],
+              "perKg": [
+                3.6,
+                5
+              ]
+            }
+          },
+          "cn-ru-by": {
+            "auto": {
+              "days": [
+                18,
+                25
+              ],
+              "perKg": [
+                1.4,
+                2
+              ]
+            },
+            "sea": {
+              "days": [
+                35,
+                50
+              ],
+              "perKg": [
+                0.25,
+                0.45
+              ]
+            }
+          }
+        }
+      }
     },
     "contacts": {
       "eyebrow": "Кеңселер және байланыс",
@@ -1701,18 +2160,171 @@
         }
       ]
     },
-    "calculatorPlaceholder": {
-      "eyebrow": "Next step",
+    "calculator": {
+      "eyebrow": "Freight estimate",
       "title": "Preliminary freight estimate",
-      "text": "Select your route, transport mode, weight, and volume to preview transit times and rates. In this prototype release, enquiry actions and messenger buttons run in demo mode with no external redirects.",
-      "primaryCta": "Jump to contacts (demo)",
-      "primaryHref": "#contacts",
-      "secondaryCta": "Show demo notice",
-      "demoNotice": "Prototype demo mode: the interactive rate calculator and demo enquiry form arrive in the next slice; external contacts are disabled.",
-      "previewCorridorLabel": "Shipping corridor (demo preview)",
-      "previewWeightLabel": "Sample weight",
-      "previewVolumeLabel": "Sample volume",
-      "previewTag": "DEMO TELEMETRY PREVIEW"
+      "text": "Pick a route and transport mode, then enter weight and volume: density, transit time and an estimated price range are calculated instantly in your browser.",
+      "disclaimer": "This estimate is indicative and uses demo rates [DEMO] that are managed in the admin panel. It is not a public offer: a manager confirms the exact price once the cargo details are clarified.",
+      "panelTag": "CALCULATOR [DEMO]",
+      "routeLabel": "Route",
+      "modeLabel": "Transport mode",
+      "modes": {
+        "auto": "Road",
+        "air": "Air",
+        "sea": "Sea"
+      },
+      "weightLabel": "Weight, kg",
+      "weightPlaceholder": "e.g. 250",
+      "volumeLabel": "Volume, m3",
+      "volumePlaceholder": "e.g. 1.8",
+      "emptyResult": "Enter the cargo weight and volume to see the estimate.",
+      "weightError": "Enter a weight above zero",
+      "volumeError": "Enter a volume above zero",
+      "densityUnit": "kg/m3",
+      "densityLabel": "Density",
+      "daysLabel": "Transit time",
+      "daysUnit": "days",
+      "priceLabel": "Estimated price range",
+      "basisLabel": "Rate is applied to",
+      "basisWeight": "actual weight",
+      "basisVolume": "volumetric weight",
+      "toEnquiryLabel": "Move to enquiry",
+      "toWhatsappLabel": "Send via WhatsApp",
+      "whatsappDemoNotice": "Demo mode: WhatsApp does not open. Your ready message text:",
+      "summaryTemplate": "Freight quote request. Route: {route}. Transport: {mode}. Weight: {weight} kg. Volume: {volume} m3. Density: {density} kg/m3.",
+      "form": {
+        "title": "Freight quote request",
+        "nameLabel": "Name",
+        "phoneLabel": "Phone (optional)",
+        "emailLabel": "Email (optional)",
+        "messageLabel": "Cargo description",
+        "submitLabel": "Send",
+        "nameError": "Enter your name",
+        "messageError": "Describe the cargo or move the parameters from the calculator",
+        "phoneError": "Check the phone: 7-15 digits, +, spaces, brackets and hyphens are allowed",
+        "emailError": "Check the email format",
+        "demoNotice": "Prototype demo mode: the enquiry is not sent and no data leaves this page. Field validation passed."
+      },
+      "tariffs": {
+        "currency": "USD",
+        "volumetricKgPerM3": {
+          "auto": 250,
+          "air": 167,
+          "sea": 1000
+        },
+        "rates": {
+          "tr-ru-by": {
+            "auto": {
+              "days": [
+                8,
+                12
+              ],
+              "perKg": [
+                0.9,
+                1.3
+              ]
+            },
+            "air": {
+              "days": [
+                3,
+                5
+              ],
+              "perKg": [
+                3.8,
+                5.2
+              ]
+            }
+          },
+          "tr-kz": {
+            "auto": {
+              "days": [
+                10,
+                14
+              ],
+              "perKg": [
+                1,
+                1.4
+              ]
+            },
+            "air": {
+              "days": [
+                3,
+                6
+              ],
+              "perKg": [
+                4.2,
+                5.6
+              ]
+            }
+          },
+          "tr-kg": {
+            "auto": {
+              "days": [
+                12,
+                17
+              ],
+              "perKg": [
+                1.1,
+                1.5
+              ]
+            },
+            "air": {
+              "days": [
+                3,
+                6
+              ],
+              "perKg": [
+                4.4,
+                5.8
+              ]
+            }
+          },
+          "tr-eu-balkans": {
+            "auto": {
+              "days": [
+                6,
+                10
+              ],
+              "perKg": [
+                0.8,
+                1.2
+              ]
+            },
+            "air": {
+              "days": [
+                2,
+                4
+              ],
+              "perKg": [
+                3.6,
+                5
+              ]
+            }
+          },
+          "cn-ru-by": {
+            "auto": {
+              "days": [
+                18,
+                25
+              ],
+              "perKg": [
+                1.4,
+                2
+              ]
+            },
+            "sea": {
+              "days": [
+                35,
+                50
+              ],
+              "perKg": [
+                0.25,
+                0.45
+              ]
+            }
+          }
+        }
+      }
     },
     "contacts": {
       "eyebrow": "Offices & contact",

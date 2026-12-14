@@ -115,3 +115,24 @@ test('Turkish route keeps verbatim reference mission/values, Russian route has c
   assert.ok(css.includes('font-display:swap') || css.includes('font-display: swap'));
   assert.doesNotMatch(css, /#986424/i);
 });
+
+test('every locale ships the calculator, the enquiry form without a network action, route-card hooks and the two light scripts', () => {
+  for (const entry of LOCALE_FILES) {
+    const html = readDist(entry.file);
+
+    assert.match(html, /id="calculator"/);
+    assert.match(html, /data-calc-config="[^"]*tariffs/);
+    assert.equal((html.match(/data-select-route="/g) || []).length, 5, `5 route cards must target the calculator in ${entry.file}`);
+    assert.equal((html.match(/<option value="/g) || []).length, 5);
+
+    const form = html.match(/<form\b[^>]*data-enquiry[^>]*>/);
+    assert.ok(form, `Missing enquiry form in ${entry.file}`);
+    assert.doesNotMatch(form[0], /\baction=/, 'demo form must not post anywhere');
+    for (const name of ['name', 'phone', 'email', 'message']) {
+      assert.match(html, new RegExp(`data-enquiry-error="${name}"`));
+    }
+
+    assert.match(html, /<script type="module" src="\/scripts\/calculator\.js"/);
+    assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>\s*\S/i, 'CSP forbids inline scripts');
+  }
+});

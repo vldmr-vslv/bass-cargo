@@ -1,6 +1,6 @@
 # Bass Cargo
 
-**Version:** 1.0.1 (2026-12-14)
+**Version:** 1.1.0 (2026-12-14)
 
 Source of truth for what this project is and isn't. Feature-level specs live in
 the local issue tracker and detail one slice each; this file stays at the
@@ -33,7 +33,7 @@ Bass Cargo (международная карго-доставка из Турц
 ### Шаг 1: Prototype (к 14.12.2026)
 
 - По публичной ссылке Cloudflare Pages открываются 4 маршрута (`/`, `/tr/`, `/kk/`, `/en/`) с переключателем языков, корректными `hreflang`, родным SVG-логотипом, локальными изображениями `AVIF/WebP`, миссией компании, 6 капсулами ценностей и реальными цифрами (`1500`, `3000`, `20`, `39`); код доступен в публичном репозитории GitHub.
-- В **FreightCalculator** выбор маршрута, вида транспорта, веса (`кг`) и объёма (`м3`) мгновенно пересчитывает плотность, срок и ориентировочную вилку цены по демо-ставкам и по кнопке переносит параметры в форму или WhatsApp; нажатие "Отправить" в заполненной форме показывает уведомление о демо-режиме; карта офиса загружается только по клику; HTTP-ответ отдаёт заголовки `Content-Security-Policy` и `X-Frame-Options`.
+- В **FreightCalculator** выбор маршрута, вида транспорта, веса (`кг`) и объёма (`м3`) мгновенно пересчитывает плотность, срок и ориентировочную вилку цены по демо-ставкам и по кнопке переносит параметры в форму или готовым текстом в WhatsApp (на демо-стенде без боевого номера кнопка показывает текст сообщения и уведомление о демо-режиме, без внешнего перехода); нажатие "Отправить" в заполненной форме показывает уведомление о демо-режиме; карта офиса загружается только по клику; HTTP-ответ отдаёт заголовки `Content-Security-Policy` и `X-Frame-Options`.
 - Замер мобильного Google PageSpeed Insights на опубликованной ссылке показывает `Performance >= 90`, `LCP < 2,5 с` и `Accessibility >= 95` (против исходных `62/100`, `5,8 с` и `94`).
 
 ### Шаг 2: Brandbook, Decap CMS и HandoverPackage
@@ -45,10 +45,12 @@ Bass Cargo (международная карго-доставка из Турц
 ## Open questions
 
 - Реальная тарифная сетка (`$/кг`, пороги плотности, минимальный вес) по направлениям для замены демо-ставок в **FreightCalculator** после приёмки (уточняют Ольга и Седат).
+- Боевой номер WhatsApp для кнопки "Отправить в WhatsApp" в **FreightCalculator**: после передачи номера кнопка открывает `wa.me` вместо демо-текста (уточняют Ольга и Седат).
 - Куда подключать боевую отправку заявок с формы (Telegram-бот, CRM, почта) и какие внутренние страницы переносить полным этапом после согласования КП (уточняют Ольга и Седат).
 
 ## History
 
+- 1.1.0 (2026-12-14): FreightCalculator WhatsApp action stays demo-only until the client provides a real number; added that open question
 - 1.0.1 (2026-12-14): synced visual system and client JS description in Key decisions with approved Prototype motion redesign
 - 1.0.0 (2026-12-13): updated scope to 4-locale Astro Prototype + FreightCalculator, Brandbook, Decap CMS auto-rebuild, and zero-cost Cloudflare Pages HandoverPackage
 - 0.1.0 (2026-12-11): seeded project spec from Bedrock lead Bass Cargo (`https://bass-cargo.com`)
