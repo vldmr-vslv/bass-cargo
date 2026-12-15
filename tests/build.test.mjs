@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
 
 const DIST = new URL('../dist/', import.meta.url);
 
@@ -16,13 +15,12 @@ function readDist(relPath) {
   return readFileSync(new URL(relPath, DIST), 'utf8');
 }
 
-function collectCssText() {
-  const astroDir = new URL('_astro/', DIST);
-  if (!existsSync(astroDir)) return '';
-  return readdirSync(astroDir)
-    .filter((f) => f.endsWith('.css'))
-    .map((f) => readFileSync(join(astroDir.pathname.replace(/^\/([A-Za-z]:)/, '$1'), f), 'utf8'))
+function cssOfPage(html) {
+  const inline = (html.match(/<style[\s\S]*?<\/style>/g) || []).join('\n');
+  const linked = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g)]
+    .map((m) => readDist(m[1].replace(/^\//, '')))
     .join('\n');
+  return inline + '\n' + linked;
 }
 
 test('dist contains all four locale HTML pages and Cloudflare _headers', () => {
@@ -108,11 +106,13 @@ test('Turkish route keeps verbatim reference mission/values, Russian route has c
   const ruHtml = readDist('index.html');
   assert.ok(ruHtml.includes('В предоставляемых нами услугах как внутри страны, так и за рубежом'));
 
-  const css = collectCssText() + '\n' + (readDist('index.html').match(/<style[\s\S]*?<\/style>/g) || []).join('\n');
+  const css = cssOfPage(readDist('index.html'));
   assert.ok(css.includes('#283566'));
   assert.ok(css.includes('#161e3b'));
   assert.ok(css.includes('#3b5099'));
   assert.ok(css.includes('font-display:swap') || css.includes('font-display: swap'));
+  assert.ok(css.includes('/fonts/onest-cyrillic.woff2'));
+  assert.ok(css.includes('/fonts/onest-cyrillic-ext.woff2'));
   assert.doesNotMatch(css, /#986424/i);
 });
 
@@ -134,5 +134,55 @@ test('every locale ships the calculator, the enquiry form without a network acti
 
     assert.match(html, /<script type="module" src="\/scripts\/calculator\.js"/);
     assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>\s*\S/i, 'CSP forbids inline scripts');
+  }
+});
+
+test('/brandbook renders in Russian with all 6 sections, one h1, ordered headings and noindex', () => {
+  assert.equal(existsSync(new URL('brandbook/index.html', DIST)), true, 'Missing dist/brandbook/index.html');
+  const html = readDist('brandbook/index.html');
+
+  assert.match(html, /<html[^>]+lang="ru"/);
+  assert.match(html, /<meta[^>]+name="robots"[^>]+content="noindex/);
+  assert.doesNotMatch(html, /<iframe\b/i);
+  assert.doesNotMatch(html, /#986424/i);
+  assert.equal((html.match(/<main\b/g) || []).length, 1, 'Expected single <main>');
+
+  const headings = [...html.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+  assert.equal(headings.filter((h) => h === 1).length, 1, 'Expected single <h1>');
+  assert.equal(headings[0], 1, 'First heading must be h1');
+  for (let i = 1; i < headings.length; i++) {
+    assert.ok(headings[i] <= headings[i - 1] + 1, `Heading level skipped (${headings[i - 1]} -> ${headings[i]})`);
+  }
+  assert.equal(headings.filter((h) => h === 2).length, 6, 'Expected 6 <h2> sections');
+  for (const id of ['logo', 'palette', 'typography', 'geometry', 'photo', 'ui']) {
+    assert.match(html, new RegExp(`<section[^>]+id="${id}"`), `Missing section #${id}`);
+  }
+
+  for (const imgTag of html.matchAll(/<img\b[^>]*>/g)) {
+    assert.match(imgTag[0], /\bwidth="\d+"/);
+    assert.match(imgTag[0], /\bheight="\d+"/);
+  }
+});
+
+test('/brandbook shows the real token values and ships print rules for a clean PDF', () => {
+  const html = readDist('brandbook/index.html');
+  for (const token of ['--color-primary', '#283566', '--color-deep', '#161e3b', '--color-accent', '#3b5099', 'Lexend', 'Onest']) {
+    assert.ok(html.includes(token), `Missing token ${token} on /brandbook`);
+  }
+
+  const css = cssOfPage(html);
+  assert.match(css, /@media print/);
+  assert.match(css, /print-color-adjust:\s*exact/);
+  assert.match(css, /break-inside:\s*avoid/);
+});
+
+test('every locale footer links to /brandbook while the header menu stays clean', () => {
+  for (const entry of LOCALE_FILES) {
+    const html = readDist(entry.file);
+    const footer = html.match(/<footer[\s\S]*?<\/footer>/i);
+    const header = html.match(/<header[\s\S]*?<\/header>/i);
+    assert.ok(footer && header, `Missing footer/header in ${entry.file}`);
+    assert.match(footer[0], /href="\/brandbook\/?"/, `Missing footer link in ${entry.file}`);
+    assert.doesNotMatch(header[0], /brandbook/i, `Header must not link to brandbook in ${entry.file}`);
   }
 });

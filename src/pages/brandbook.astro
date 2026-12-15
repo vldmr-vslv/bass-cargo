@@ -1,0 +1,303 @@
+---
+import '../styles/homepage.css';
+import '../styles/brandbook.css';
+import tokensCss from '../styles/tokens.css?raw';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandLogo from '../components/BrandLogo.astro';
+import Picture from '../components/Picture.astro';
+import ValueIcon from '../components/ValueIcon.astro';
+import { getHomepageContent } from '../lib/content';
+import { parseTokens } from '../lib/brandTokens';
+
+const page = getHomepageContent('ru');
+const tokens = parseTokens(tokensCss);
+const byGroup = (group: string) => tokens.filter((t) => t.group === group);
+
+// Short roles for the tokens named in CONTEXT.md; the rest show name and value only.
+const COLOR_ROLES: Record<string, string> = {
+  '--color-primary': 'основной синий',
+  '--color-deep': 'глубокий синий',
+  '--color-accent': 'акцентный синий',
+  '--color-abyss': 'глубокий тёмный фон',
+  '--color-surface': 'светлый воздух',
+  '--color-ring': 'контур',
+  '--color-text': 'основной текст',
+  '--color-on-dark': 'текст на тёмном',
+};
+
+const SECTIONS = [
+  { id: 'logo', title: 'Логотип' },
+  { id: 'palette', title: 'Цветовая палитра' },
+  { id: 'typography', title: 'Типографика' },
+  { id: 'geometry', title: 'Фирменная геометрия' },
+  { id: 'photo', title: 'Фотостиль' },
+  { id: 'ui', title: 'Элементы интерфейса' },
+];
+
+const PHOTOS = [
+  { name: 'hero-plane', width: 1536, height: 1024, alt: 'Грузовой самолёт Bass Cargo на взлёте' },
+  { name: 'service-eu', width: 640, height: 420, alt: 'Фура Bass Cargo на фоне флагов ЕС и Турции' },
+  { name: 'service-global', width: 640, height: 420, alt: 'Самолёт, фура и контейнеровоз на фоне глобуса' },
+];
+
+const colors = byGroup('color');
+const texts = byGroup('text');
+const radii = byGroup('radius');
+const shadows = byGroup('shadow');
+const layout = tokens.filter((t) => ['container', 'space', 'header'].includes(t.group));
+const [routeDark, routeLight] = [page.routes.items[0], page.routes.items[1]];
+---
+
+<BaseLayout
+  locale="ru"
+  title="Brandbook | BASS CARGO"
+  description="Брендбук Bass Cargo: логотип, цветовая палитра, типографика Lexend, фирменная геометрия, фотостиль и элементы интерфейса на живых токенах сайта."
+  canonicalPath="/brandbook"
+  noindex
+>
+  <header class="bb-hero section-dark">
+    <div class="container">
+      <nav class="bb-nav bb-noprint" aria-label="Разделы брендбука">
+        <a class="btn btn-glass" href="/">На сайт</a>
+        {SECTIONS.map((s) => <a class="bb-nav-link" href={`#${s.id}`}>{s.title}</a>)}
+      </nav>
+      <p class="section-eyebrow">Brandbook</p>
+      <h1 class="bb-title">Брендбук Bass Cargo</h1>
+      <span class="section-rule" aria-hidden="true"></span>
+      <p class="section-lead">
+        Живое руководство по стилю: страница читает те же токены и примитивы, что и сайт, поэтому не может разойтись
+        с ним.
+      </p>
+      <p class="bb-print-hint bb-noprint">Для PDF: <kbd>Ctrl</kbd> + <kbd>P</kbd>, затем "Сохранить как PDF".</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="section bb-section" id="logo" aria-labelledby="logo-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">01</p>
+          <h2 class="section-title" id="logo-title">Логотип</h2>
+          <span class="section-rule" aria-hidden="true"></span>
+          <p class="section-lead">
+            Словесный знак BASS CARGO: Lexend 700, прописные буквы, трекинг 0,055 em. Отдельной эмблемы пока нет.
+          </p>
+        </div>
+        <div class="bb-grid bb-grid--2">
+          <figure class="bb-logo-tile bb-logo-tile--light">
+            <div class="bb-clearspace"><BrandLogo /></div>
+            <figcaption>На светлом фоне: цвет <code>--color-deep</code></figcaption>
+          </figure>
+          <figure class="bb-logo-tile bb-logo-tile--dark">
+            <div class="bb-clearspace"><BrandLogo /></div>
+            <figcaption>На тёмном фоне: белый</figcaption>
+          </figure>
+        </div>
+        <h3 class="bb-subtitle">Охранное поле</h3>
+        <p class="bb-text">
+          Свободное место вокруг знака равно высоте заглавной буквы: 0,7 em шрифта Lexend (<code>capHeight 700 / 1000</code>
+          в файле шрифта). На плитках выше поле показано пунктиром. Размер в шапке сайта: 1,4 rem, при прокрутке 1,24 rem.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-subtle bb-section" id="palette" aria-labelledby="palette-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">02</p>
+          <h2 class="section-title" id="palette-title">Цветовая палитра</h2>
+          <span class="section-rule" aria-hidden="true"></span>
+          <p class="section-lead">
+            Значения читаются из <code>src/styles/tokens.css</code>: образец, имя CSS-переменной и значение.
+          </p>
+        </div>
+        <ul class="bb-grid bb-grid--swatches" role="list">
+          {colors.map((c) => (
+            <li class="bb-swatch" data-on-dark={c.name.includes('on-dark') ? '' : undefined}>
+              <span class="bb-swatch-chip" style={`--chip: var(${c.name})`}></span>
+              <span class="bb-swatch-name">{c.name}</span>
+              <span class="bb-swatch-value">{c.value}</span>
+              {COLOR_ROLES[c.name] && <span class="bb-swatch-role">{COLOR_ROLES[c.name]}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section bb-section" id="typography" aria-labelledby="typography-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">03</p>
+          <h2 class="section-title" id="typography-title">Типографика</h2>
+          <span class="section-rule" aria-hidden="true"></span>
+          <p class="section-lead">
+            Основной шрифт: Lexend (латиница и турецкий; в самом Lexend кириллицы нет). Для русской и казахской
+            кириллицы подключена пара Onest с тем же ростом знаков (0,707 em против 0,700 em). Начертания 400, 600 и
+            700, <code>font-display: swap</code>.
+          </p>
+        </div>
+        <div class="bb-grid bb-grid--3">
+          {[400, 600, 700].map((weight) => (
+            <div class="bb-card bb-weight" style={`font-weight: ${weight}`}>
+              <span class="bb-weight-glyph" aria-hidden="true">Aa Аа</span>
+              <span>Lexend / Onest {weight}</span>
+            </div>
+          ))}
+        </div>
+        <h3 class="bb-subtitle">Шкала размеров</h3>
+        <ul class="bb-scale" role="list">
+          {texts.map((t) => (
+            <li class="bb-scale-row">
+              <span class="bb-scale-meta"><code>{t.name}</code><span>{t.value}</span></span>
+              <span class="bb-scale-sample" style={`--sz: var(${t.name})`}>Доставка грузов из Турции и Китая</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-dark bb-section" id="geometry" aria-labelledby="geometry-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">04</p>
+          <h2 class="section-title" id="geometry-title">Фирменная геометрия</h2>
+          <span class="section-rule" aria-hidden="true"></span>
+          <p class="section-lead">
+            Капсулы с контуром 1 px и квадратным значком (<code>--radius-sm</code>, 3 px), медальоны с цифрами, радиальные круги и строгие скругления.
+          </p>
+        </div>
+        <h3 class="bb-subtitle">Капсулы</h3>
+        <div class="bb-grid bb-grid--3 bb-on-light">
+          {page.values.items.slice(0, 3).map((val) => (
+            <article class="pill">
+              <span class="pill-icon"><ValueIcon name={val.icon} /></span>
+              <div>
+                <h4 class="value-title">{val.title}</h4>
+                <p class="value-text">{val.text}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <h3 class="bb-subtitle">Медальоны цифр</h3>
+        <div class="bb-grid bb-grid--4">
+          {page.stats.items.map((stat) => (
+            <div class="medallion">
+              <span class="medallion-ring">{stat.value}{stat.suffix}</span>
+              <span class="bb-medallion-label">{stat.label}</span>
+            </div>
+          ))}
+        </div>
+        <h3 class="bb-subtitle">Радиальные круги</h3>
+        <svg class="bb-rings" viewBox="0 0 700 700" fill="none" aria-hidden="true">
+          <circle cx="350" cy="350" r="180" stroke="currentColor" stroke-width="1"></circle>
+          <circle cx="350" cy="350" r="260" stroke="currentColor" stroke-width="1" stroke-dasharray="6 6"></circle>
+          <circle cx="350" cy="350" r="335" stroke="currentColor" stroke-width="1"></circle>
+        </svg>
+        <h3 class="bb-subtitle">Скругления, тени и сетка</h3>
+        <div class="bb-grid bb-grid--3 bb-on-light">
+          {radii.map((r) => (
+            <div class="bb-card bb-token-box" style={`border-radius: var(${r.name})`}>
+              <code>{r.name}</code><span>{r.value}</span>
+            </div>
+          ))}
+          {shadows.map((s) => (
+            <div class="bb-card bb-token-box" style={`box-shadow: var(${s.name})`}>
+              <code>{s.name}</code><span>{s.value}</span>
+            </div>
+          ))}
+          {layout.map((l) => (
+            <div class="bb-card bb-token-box"><code>{l.name}</code><span>{l.value}</span></div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section bb-section" id="photo" aria-labelledby="photo-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">05</p>
+          <h2 class="section-title" id="photo-title">Фотостиль</h2>
+          <span class="section-rule" aria-hidden="true"></span>
+          <p class="section-lead">
+            Фотографии лежат локально в <code>/images</code> (AVIF и WebP). Фирменная синяя тонировка собирается из токенов:
+            слой <code>--color-primary</code> в режиме <code>color</code> и тёмный градиент <code>--color-deep</code> снизу.
+            Слева оригинал, справа результат.
+          </p>
+        </div>
+        <div class="bb-grid bb-grid--pairs">
+          {PHOTOS.map((p) => (
+            <>
+              <figure class="bb-photo">
+                <div class="bb-photo-frame"><Picture name={p.name} alt={p.alt} width={p.width} height={p.height} /></div>
+                <figcaption>Оригинал: <code>/images/{p.name}.webp</code></figcaption>
+              </figure>
+              <figure class="bb-photo">
+                <div class="bb-photo-frame bb-photo-frame--tinted"><Picture name={p.name} alt={p.alt} width={p.width} height={p.height} /></div>
+                <figcaption>С фирменной тонировкой</figcaption>
+              </figure>
+            </>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-subtle bb-section" id="ui" aria-labelledby="ui-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">06</p>
+          <h2 class="section-title" id="ui-title">Элементы интерфейса</h2>
+          <span class="section-rule" aria-hidden="true"></span>
+          <p class="section-lead">Это настоящие классы сайта из <code>primitives.css</code> и <code>homepage.css</code>.</p>
+        </div>
+
+        <h3 class="bb-subtitle">Кнопки</h3>
+        <div class="bb-row">
+          <span class="btn btn-primary">Основная</span>
+          <span class="btn btn-secondary">Вторичная</span>
+          <span class="btn btn-accent">Акцентная</span>
+          <span class="bb-row-dark">
+            <span class="btn btn-on-dark">На тёмном</span>
+            <span class="btn btn-glass">Стекло</span>
+          </span>
+        </div>
+
+        <h3 class="bb-subtitle">Карточки маршрутов</h3>
+        <div class="bb-grid bb-grid--2">
+          {[routeDark, routeLight].map((route, idx) => (
+            <article class={`route-card${idx === 0 ? ' route-card--dark route-card--navy' : ''}`}>
+              <div>
+                <div class="route-card-head">
+                  <span class="route-pill-code">{route.origin} -&gt; {route.destination}</span>
+                  <span class="route-index">0{idx + 1}</span>
+                </div>
+                <h4 class="route-title">{route.title}</h4>
+                <p class="route-summary">{route.summary}</p>
+              </div>
+              <div class="route-modes">
+                {route.modes.map((mode) => <span class="badge">{mode}</span>)}
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <h3 class="bb-subtitle">Поле ввода и бейджи</h3>
+        <div class="bb-row">
+          <label class="bb-field">
+            <span class="bb-field-label">Поле ввода</span>
+            <input class="input" type="text" placeholder="Например, 120 кг" />
+          </label>
+          <span class="badge">auto</span>
+          <span class="badge">air</span>
+          <span class="badge">sea</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bb-footer bb-noprint">
+    <div class="container">
+      <a class="brand-link" href="/" aria-label={page.brand.name}><BrandLogo /></a>
+      <span>Токены: <code>src/styles/tokens.css</code>. Описание: <code>docs/design-system.md</code>.</span>
+    </div>
+  </footer>
+</BaseLayout>
