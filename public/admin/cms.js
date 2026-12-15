@@ -23,3 +23,37 @@ if (window.CMS) {
     },
   });
 }
+
+function mountThemeToggle() {
+  if (typeof document === 'undefined' || !document.body) return;
+  if (document.querySelector('.bc-theme-toggle')) return;
+
+  const root = document.documentElement;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'bc-theme-toggle';
+
+  const apply = (theme) => {
+    root.setAttribute('data-theme', theme);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('bass-admin-theme', theme);
+    }
+    const isDark = theme === 'dark';
+    btn.setAttribute('aria-pressed', String(isDark));
+    btn.innerHTML = isDark
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span>Светлая тема</span>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Тёмная тема</span>';
+  };
+
+  const initial = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  apply(initial);
+
+  btn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    apply(next);
+  });
+
+  document.body.appendChild(btn);
+}
+
+mountThemeToggle();
