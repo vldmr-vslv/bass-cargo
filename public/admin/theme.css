@@ -36,23 +36,27 @@
 
 :root,
 html[data-theme='light'] {
+  color-scheme: light;
   --bc-font: 'Lexend', 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --bc-bg: #f2f5fa;
   --bc-surface: #ffffff;
   --bc-surface-alt: #e6ecf5;
-  --bc-surface-hover: #dde5f2;
+  --bc-surface-hover: #dce4f2;
   --bc-header-bg: #161e3b;
   --bc-header-text: #f4f8fc;
   --bc-border: #cfd8e4;
   --bc-border-strong: #9cb6ca;
   --bc-text: #11182c;
   --bc-muted: #4b566e;
+  --bc-link: #283566;
   --bc-primary: #283566;
   --bc-primary-hover: #3b5099;
   --bc-on-primary: #ffffff;
   --bc-input-bg: #ffffff;
   --bc-label-bg: #e6ecf5;
   --bc-label-text: #283566;
+  --bc-success-bg: #e4f4ee;
+  --bc-success-text: #146c4b;
   --bc-shadow: 0 10px 28px rgba(22, 30, 59, 0.08);
   --bc-radius-sm: 3px;
   --bc-radius-md: 4px;
@@ -71,12 +75,15 @@ html[data-theme='dark'] {
   --bc-border-strong: rgba(156, 182, 202, 0.42);
   --bc-text: #eef4fc;
   --bc-muted: rgba(208, 221, 235, 0.78);
+  --bc-link: #90b2f9;
   --bc-primary: #3b5099;
   --bc-primary-hover: #4f67bd;
   --bc-on-primary: #ffffff;
   --bc-input-bg: #091221;
   --bc-label-bg: #162440;
   --bc-label-text: #d0ddeb;
+  --bc-success-bg: rgba(22, 163, 108, 0.16);
+  --bc-success-text: #6ee7b7;
   --bc-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
 }
 
@@ -94,11 +101,14 @@ body,
 [class*='CollectionContainer'],
 [class*='CollectionMain'],
 [class*='EditorContainer'],
+[class*='Editor-'],
 [class*='StyledSplitPane'],
+[class*='NoPreviewContainer'],
 [class*='StyledAuthenticationPage'] {
   background-color: var(--bc-bg) !important;
   color: var(--bc-text) !important;
   font-family: var(--bc-font) !important;
+  box-shadow: none !important;
 }
 
 /* Login screen */
@@ -160,24 +170,65 @@ header[class*='AppHeader'] span {
   background-color: var(--bc-surface-alt) !important;
 }
 
+[class*='BackArrow'],
+[class*='BackCollection'],
 [class*='ToolbarSectionMain'] span,
 [class*='ToolbarSectionMain'] p,
-[class*='ToolbarSectionMain'] a,
-[class*='BackCollection'] {
+[class*='ToolbarSectionMain'] a {
   color: var(--bc-text) !important;
+  font-family: var(--bc-font) !important;
 }
 
-/* Cards, Sidebar, Collection controls */
-[class*='SidebarContainer'],
-[class*='CollectionTopContainer'],
-[class*='Card'],
-[class*='ListCard'],
-[class*='GridCard'] {
+[class*='BackStatusUnchanged'] {
+  color: var(--bc-success-text) !important;
+}
+
+[class*='RefreshPreviewButton'] {
+  color: var(--bc-link) !important;
+  font-family: var(--bc-font) !important;
+}
+
+/* Sidebar search input */
+[class*='SearchInput'],
+input[class*='SearchInput'] {
+  background-color: var(--bc-input-bg) !important;
+  color: var(--bc-text) !important;
+  border: 1px solid var(--bc-border) !important;
+  border-radius: var(--bc-radius-md) !important;
+  font-family: var(--bc-font) !important;
+}
+
+[class*='SearchInput']::placeholder {
+  color: var(--bc-muted) !important;
+}
+
+/* Cards, Sidebar, Collection controls (avoid matching Link/Title/Heading inside cards) */
+[class*='-SidebarContainer-'],
+[class*='-CollectionTopContainer-'],
+[class*='-ListCard-'],
+[class*='-GridCard-'],
+[class*='-Card-'] {
   background-color: var(--bc-surface) !important;
   color: var(--bc-text) !important;
   border: 1px solid var(--bc-border) !important;
   border-radius: var(--bc-radius-lg) !important;
   box-shadow: var(--bc-shadow) !important;
+}
+
+[class*='ListCardLink'],
+[class*='ListCardTitle'],
+[class*='GridCardLink'],
+[class*='CardHeading'],
+[class*='CardBody'],
+[class*='CardText'] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-family: var(--bc-font) !important;
+}
+
+[class*='ListCardLink'] {
+  padding: 16px 20px !important;
 }
 
 [class*='ListCardLink']:hover,
@@ -189,7 +240,7 @@ header[class*='AppHeader'] span {
 
 [class*='SidebarNavLink'][class*='active'] {
   background-color: var(--bc-surface-alt) !important;
-  color: var(--bc-primary) !important;
+  color: var(--bc-link) !important;
   border-left: 3px solid var(--bc-primary) !important;
 }
 
@@ -198,6 +249,7 @@ header[class*='AppHeader'] span {
 [class*='ListCardTitle'],
 [class*='CardHeading'] {
   color: var(--bc-text) !important;
+  font-weight: 600 !important;
 }
 
 [class*='CollectionTopDescription'],
@@ -215,8 +267,9 @@ header[class*='AppHeader'] span {
   background-color: var(--bc-primary) !important;
   color: var(--bc-on-primary) !important;
   border-radius: var(--bc-radius-md) !important;
-  border-color: var(--bc-primary) !important;
+  border: 1px solid var(--bc-primary) !important;
   font-family: var(--bc-font) !important;
+  font-weight: 600 !important;
 }
 
 [class*='PublishButton']:hover,
@@ -224,12 +277,15 @@ header[class*='AppHeader'] span {
   background-color: var(--bc-primary-hover) !important;
 }
 
+[class*='PublishedButton'],
 [class*='PublishedToolbarButton'],
 [class*='StatusButton'] {
-  background-color: var(--bc-surface-alt) !important;
-  color: var(--bc-text) !important;
+  background-color: var(--bc-success-bg) !important;
+  color: var(--bc-success-text) !important;
   border: 1px solid var(--bc-border) !important;
   border-radius: var(--bc-radius-md) !important;
+  font-family: var(--bc-font) !important;
+  font-weight: 600 !important;
 }
 
 [class*='LocaleButton'],
@@ -237,18 +293,19 @@ header[class*='AppHeader'] span {
 [class*='UploadButton'],
 [class*='FileWidgetButton'],
 [class*='AddButton'] {
-  background-color: var(--bc-surface-alt) !important;
+  background-color: var(--bc-surface) !important;
   color: var(--bc-text) !important;
   border: 1px solid var(--bc-border) !important;
-  border-radius: var(--bc-radius-sm) !important;
+  border-radius: var(--bc-radius-md) !important;
   font-family: var(--bc-font) !important;
+  font-weight: 600 !important;
 }
 
 [class*='LocaleButton']:hover,
 [class*='DropdownButton']:hover,
 [class*='UploadButton']:hover,
 [class*='AddButton']:hover {
-  background-color: var(--bc-surface-hover) !important;
+  background-color: var(--bc-surface-alt) !important;
 }
 
 [class*='DropdownList'] {
@@ -262,6 +319,7 @@ header[class*='AppHeader'] span {
 [class*='DropdownList'] li,
 [class*='DropdownList'] button {
   color: var(--bc-text) !important;
+  font-family: var(--bc-font) !important;
 }
 
 [class*='DropdownList'] li:hover,
@@ -269,14 +327,33 @@ header[class*='AppHeader'] span {
   background-color: var(--bc-surface-alt) !important;
 }
 
-/* Editor form controls and cards */
-[class*='ControlPaneContainer'] {
-  max-width: 900px !important;
-  padding-bottom: 64px !important;
+/* Editor layout: full-width outer scroll pane, centered 880px inner form */
+[class*='NoPreviewContainer'] {
+  width: 100% !important;
 }
 
+[class*='NoPreviewContainer'] > [class*='ControlPaneContainer'] {
+  max-width: none !important;
+  width: 100% !important;
+  padding: 28px 28px 88px !important;
+  background-color: var(--bc-bg) !important;
+}
+
+[class*='ControlPaneContainer']:not([class*='PreviewPaneContainer']) {
+  max-width: 880px !important;
+  margin: 0 auto !important;
+  padding-bottom: 64px !important;
+  font-family: var(--bc-font) !important;
+}
+
+/* Section spacing and clean Bass Cargo cards */
 [class*='ControlContainer'] {
   color: var(--bc-text) !important;
+  margin-top: 14px !important;
+}
+
+[class*='ControlContainer']:first-of-type {
+  margin-top: 24px !important;
 }
 
 [class*='FieldLabel'] {
@@ -284,18 +361,37 @@ header[class*='AppHeader'] span {
   color: var(--bc-label-text) !important;
   border-radius: var(--bc-radius-sm) var(--bc-radius-sm) 0 0 !important;
   font-family: var(--bc-font) !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.03em !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  padding: 4px 10px 3px !important;
 }
 
 [class*='FieldLabel']::after {
   background-color: var(--bc-bg) !important;
 }
 
-/* Remove duplicate label tab when an object/list section is collapsed (title already shows inside TopBar) */
-[class*='ControlContainer']:has([data-testid='expand-button'][aria-label*='Развернуть']) > [class*='FieldLabel'],
-[class*='ControlContainer']:has([data-testid='expand-button'][aria-label*='Expand']) > [class*='FieldLabel'] {
+/* Hide redundant top label tab when an object/list section is collapsed (title is already in TopBar) */
+[class*='ControlContainer']:has(> div > [class*='TopBarContainer'] [data-testid='expand-button'][aria-label='Expand']) > [class*='ControlTopbar'] {
   display: none !important;
+}
+
+/* Anonymous widget wrapper inside object/list controls */
+[class*='ControlContainer'] > [class*='ControlTopbar'] + div:has([class*='TopBarContainer']) {
+  background-color: var(--bc-surface) !important;
+  color: var(--bc-text) !important;
+  border: 1px solid var(--bc-border) !important;
+  border-radius: var(--bc-radius-lg) !important;
+  padding: 12px 16px !important;
+  box-shadow: var(--bc-shadow) !important;
+}
+
+/* When collapsed, make the section a single crisp card without nested double border */
+[class*='ControlContainer'] > [class*='ControlTopbar'] + div:has(> [class*='TopBarContainer'] [data-testid='expand-button'][aria-label='Expand']) {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 [class*='TopBarContainer'],
@@ -304,6 +400,8 @@ header[class*='AppHeader'] span {
   color: var(--bc-text) !important;
   border: 1px solid var(--bc-border) !important;
   border-radius: var(--bc-radius-md) !important;
+  padding: 6px 10px !important;
+  min-height: 38px !important;
 }
 
 [class*='NestedObjectLabel'] {
@@ -316,19 +414,22 @@ header[class*='AppHeader'] span {
 [class*='ExpandButtonContainer'],
 [class*='ExpandButton'] {
   color: var(--bc-text) !important;
+  font-family: var(--bc-font) !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
 }
 
 [class*='ControlContainer'] input[type='text'],
 [class*='ControlContainer'] input[type='number'],
 [class*='ControlContainer'] input:not([type]),
 [class*='ControlContainer'] textarea,
-[class*='ControlContainer'] select,
-[class*='StyledWidget'] {
+[class*='ControlContainer'] select {
   background-color: var(--bc-input-bg) !important;
   color: var(--bc-text) !important;
-  border-color: var(--bc-border) !important;
-  border-radius: var(--bc-radius-sm) !important;
+  border: 1px solid var(--bc-border) !important;
+  border-radius: var(--bc-radius-md) !important;
   font-family: var(--bc-font) !important;
+  font-size: 14px !important;
 }
 
 [class*='ControlContainer'] input:focus,
@@ -336,6 +437,7 @@ header[class*='AppHeader'] span {
 [class*='ControlContainer'] select:focus {
   border-color: var(--bc-primary) !important;
   outline: none !important;
+  box-shadow: 0 0 0 2px rgba(59, 80, 153, 0.2) !important;
 }
 
 /* React-Select inside Decap */
@@ -359,23 +461,26 @@ header[class*='AppHeader'] span {
 [class*='ControlHint'],
 [class*='Hint'] {
   color: var(--bc-muted) !important;
+  font-size: 12px !important;
 }
 
-/* Right floating view controls */
+/* Right floating view toggle buttons (EditorToggle / ButtonRound) */
+[class*='EditorToggle'],
 [class*='ViewControlsButton'] {
   background-color: var(--bc-surface) !important;
-  color: var(--bc-primary) !important;
+  color: var(--bc-link) !important;
   border: 1px solid var(--bc-border) !important;
   box-shadow: var(--bc-shadow) !important;
 }
 
-[class*='ViewControlsButton'][class*='active'],
-[class*='ViewControlsButton'][aria-pressed='true'] {
+[class*='EditorToggle'][class*='active'],
+[class*='EditorToggle'][aria-pressed='true'],
+[class*='ViewControlsButton'][class*='active'] {
   background-color: var(--bc-primary) !important;
   color: #ffffff !important;
 }
 
-/* Modals (Media Library, etc.) */
+/* Modals (Media Library, confirmations) */
 [class*='StyledModal'] {
   background-color: var(--bc-surface) !important;
   color: var(--bc-text) !important;
@@ -391,35 +496,63 @@ header[class*='AppHeader'] span {
   color: var(--bc-text) !important;
 }
 
-/* Theme toggle button */
-.bc-theme-toggle {
+/* Two-icon Light / Dark sliding switch */
+.bc-theme-switch {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  right: 20px;
+  bottom: 20px;
   z-index: 9999;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
+  width: 74px;
+  height: 38px;
+  padding: 3px;
   border-radius: 999px;
   border: 1px solid var(--bc-border-strong);
   background-color: var(--bc-surface);
-  color: var(--bc-text);
-  font-family: var(--bc-font);
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--bc-muted);
   cursor: pointer;
   box-shadow: var(--bc-shadow);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
-.bc-theme-toggle:hover {
-  background-color: var(--bc-surface-alt);
-  transform: translateY(-1px);
+.bc-theme-switch:hover {
+  border-color: var(--bc-primary);
 }
 
-.bc-theme-toggle svg {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
+.bc-theme-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #283566, #3b5099);
+  box-shadow: 0 3px 10px rgba(22, 30, 59, 0.32);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme='dark'] .bc-theme-thumb {
+  transform: translateX(36px);
+}
+
+.bc-theme-icon {
+  position: relative;
+  z-index: 1;
+  width: 33px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.bc-theme-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+html[data-theme='light'] .bc-theme-icon--sun,
+html[data-theme='dark'] .bc-theme-icon--moon {
+  color: #ffffff;
 }

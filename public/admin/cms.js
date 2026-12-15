@@ -26,12 +26,20 @@ if (window.CMS) {
 
 function mountThemeToggle() {
   if (typeof document === 'undefined' || !document.body) return;
-  if (document.querySelector('.bc-theme-toggle')) return;
+  if (document.querySelector('.bc-theme-switch')) return;
 
   const root = document.documentElement;
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = 'bc-theme-toggle';
+  btn.className = 'bc-theme-switch';
+  btn.innerHTML =
+    '<span class="bc-theme-thumb" aria-hidden="true"></span>' +
+    '<span class="bc-theme-icon bc-theme-icon--sun" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>' +
+    '</span>' +
+    '<span class="bc-theme-icon bc-theme-icon--moon" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>' +
+    '</span>';
 
   const apply = (theme) => {
     root.setAttribute('data-theme', theme);
@@ -40,9 +48,8 @@ function mountThemeToggle() {
     }
     const isDark = theme === 'dark';
     btn.setAttribute('aria-pressed', String(isDark));
-    btn.innerHTML = isDark
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span>Светлая тема</span>'
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Тёмная тема</span>';
+    btn.setAttribute('aria-label', isDark ? 'Переключить на светлую тему' : 'Переключить на тёмную тему');
+    btn.setAttribute('title', isDark ? 'Светлая тема' : 'Тёмная тема');
   };
 
   const initial = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
