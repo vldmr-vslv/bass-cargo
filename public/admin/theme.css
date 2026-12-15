@@ -166,8 +166,21 @@ header[class*='AppHeader'] span {
   color: var(--bc-text) !important;
 }
 
-[class*='ToolbarSectionBackLink']:hover {
+html [class*='ToolbarSectionBackLink']:hover,
+html [class*='ToolbarSectionBackLink']:focus,
+html [class*='ToolbarSectionBackLink']:focus-visible,
+html [class*='ToolbarSectionBackLink']:active {
   background-color: var(--bc-surface-alt) !important;
+  color: var(--bc-text) !important;
+}
+
+html [class*='PreviewPaneContainer'],
+html [class*='PreviewPaneFrame'] {
+  background-color: var(--bc-bg) !important;
+}
+
+.Resizer.vertical::before {
+  background-color: var(--bc-border) !important;
 }
 
 [class*='BackArrow'],
@@ -301,11 +314,20 @@ input[class*='SearchInput'] {
   font-weight: 600 !important;
 }
 
-[class*='LocaleButton']:hover,
-[class*='DropdownButton']:hover,
-[class*='UploadButton']:hover,
-[class*='AddButton']:hover {
+html [class*='LocaleButton']:hover,
+html [class*='LocaleButton']:focus,
+html [class*='DropdownButton']:hover,
+html [class*='DropdownButton']:focus,
+html [class*='UploadButton']:hover,
+html [class*='UploadButton']:focus,
+html [class*='AddButton']:hover,
+html [class*='AddButton']:focus,
+html [class*='RefreshPreviewButton']:hover,
+html [class*='RefreshPreviewButton']:focus,
+html [class*='EditorToggle']:hover,
+html [class*='EditorToggle']:focus {
   background-color: var(--bc-surface-alt) !important;
+  color: var(--bc-text) !important;
 }
 
 [class*='DropdownList'] {

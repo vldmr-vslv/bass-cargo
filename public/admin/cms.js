@@ -8,6 +8,10 @@ if (window.CMS) {
     },
   });
 
+  if (typeof window.CMS.registerPreviewStyle === 'function') {
+    window.CMS.registerPreviewStyle('/admin/preview.css');
+  }
+
   window.CMS.registerEventListener({
     name: 'preSave',
     handler: ({ entry }) => {
@@ -41,6 +45,17 @@ function mountThemeToggle() {
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>' +
     '</span>';
 
+  const syncPreviewTheme = (theme) => {
+    for (const frame of document.querySelectorAll('iframe[class*="PreviewPaneFrame"]')) {
+      try {
+        const doc = frame.contentDocument;
+        if (doc && doc.documentElement) {
+          doc.documentElement.setAttribute('data-theme', theme);
+        }
+      } catch {}
+    }
+  };
+
   const apply = (theme) => {
     root.setAttribute('data-theme', theme);
     if (typeof localStorage !== 'undefined') {
@@ -50,6 +65,7 @@ function mountThemeToggle() {
     btn.setAttribute('aria-pressed', String(isDark));
     btn.setAttribute('aria-label', isDark ? 'Переключить на светлую тему' : 'Переключить на тёмную тему');
     btn.setAttribute('title', isDark ? 'Светлая тема' : 'Тёмная тема');
+    syncPreviewTheme(theme);
   };
 
   const initial = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -59,6 +75,18 @@ function mountThemeToggle() {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     apply(next);
   });
+
+  if (typeof MutationObserver !== 'undefined') {
+    const observer = new MutationObserver(() => {
+      syncPreviewTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('load', (ev) => {
+      if (ev.target && ev.target.tagName === 'IFRAME') {
+        syncPreviewTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+      }
+    }, true);
+  }
 
   document.body.appendChild(btn);
 }
