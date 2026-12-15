@@ -1,0 +1,1713 @@
+<!doctype html>
+<!--
+  Сводка тикета Hyperloom.
+
+  Агент берёт шаблон из %APPDATA%/Hyperloom/summary/summary.html: приложение переписывает его там при
+  каждом запуске. Исходник - resources/summary/summary.html в репозитории Hyperloom.
+
+  Как сделать сводку: скопировать этот файл в <NN>-<slug>.summary.html рядом с файлом тикета и заменить
+  содержимое блока данных своими - это JSON в теге script с id summary-data ближе к концу файла. Остальное
+  не трогать. В блоке сейчас образец. В строках данных вместо "</" писать "<\/", иначе блок закроется
+  раньше времени. Схема ниже нарочно без кавычек у ключей и без самого тега: так поиск первого вхождения
+  ключа или тега находит настоящие данные, а не этот комментарий.
+
+  Данные (в JSON ключи в кавычках):
+  {
+    mode: "ticket" | "explain",                                необязательно, по умолчанию "ticket"
+    title: "Название модуля",                                  обязательно для mode: "explain" вместо ticket
+    project: "golosotka",
+    scratch: "golosotka",                                      необязательно
+    ticket: { number: "2", title: "Заголовок тикета", path: "_scratch/<фича>/issues/02-<slug>.md" },
+    checks: [
+      { what: "что проверено", verdict: "pass" | "fail" | "skip", evidence: "чем доказано или почему не сделано" }
+    ],
+    note: "что сделано впрок или заглушкой",                    необязательно
+    notes: [{ title: "Важно", text: "особенность модуля" }],   для mode: "explain", необязательно
+    findings: [
+      {
+        id: "S2",                             метка из ревью
+        tier: "hard" | "purpose" | "lock",    тяжесть из ревью code-review
+        text: "что нашло ревью",
+        file: "src/x.ts",                     необязательно
+        line: 42,                             необязательно, целое от 1
+        outcome: "fixed" | "left",            поправлено или оставлено
+        diff: "-было\n+стало",                у fixed, необязательно
+        reason: "почему не поправлено"        у left, обязательно
+      }
+    ],
+    questions: [
+      {
+        id: "S3",
+        tier: "hard" | "purpose" | "lock",    необязательно
+        text: "вопрос человеку",
+        options: ["вариант а", "вариант б"],  необязательно, от 2 до 10 строк
+        proposal: 0                           необязательно: номер варианта с 0, что предлагает агент
+      }
+    ],
+    commit: { message: "feat(x): что сделано" },               необязательно
+    map: {                                                     необязательно
+      title: "Название карты",                                 необязательно
+      verified: { checked: 4, notCheckable: 1, filesTotal: 3, filesMapped: 2 },
+      omitted: ["tests: x.test.ts"],                           необязательно
+      gaps: ["что не читалось"],                               необязательно
+      layers: [{ name: "слой", nodes: [{ id: "n1", label: "Узел", kind: "service", status: "new", path: "src/x.ts", summary: "роль", fields: [{ name: "f", change: "added" | "modified" | "removed" }], snippet: { start: 1, hit: 1, lines: ["..."] }, diff: "+ ..." }] }],
+      edges: [{ from: "n1", to: "n2", label: "calls" }]
+    },
+    flows: [{                                                  необязательно
+      id: "flow-1", title: "Сценарий", start: "s1",
+      steps: { s1: { id: "s1", label: "Шаг", kind: "decision", status: "new", box: "n1", path: "src/x.ts", snippet: { start: 1, hit: 1, lines: ["..."] }, next: "s2", branches: [{ label: "да", tone: "yes", next: "s2" }] } }
+    }]
+  }
+  number - строка или число, path необязателен. Нет проверок, находок или вопросов - пустой массив.
+  В режиме explain обязательны project, title и map или непустой flows; ticket, checks, findings, questions и
+  commit не нужны, подвал и поля заметок с отправкой скрыты, а notes выводятся списком под картой.
+  verdict: pass - прошло, fail - упало, skip - не сделано. status узла и шага: new | changed | removed | config | context | outside | existing; fields[].change: added | modified | removed (необязательно). Находки - то, что агент решил сам, вопросы - то, что
+  решает человек; одно и то же в оба списка не кладётся.
+  Вопрос с options: человек выбирает вариант буквой и может дописать своё; proposal - номер варианта, страница
+  помечает его на самом варианте, поэтому в text варианты не повторяются. Вопрос без options: человек пишет
+  ответ, proposal тогда - текст предложения агента. Поля severity больше нет, proposal текстом у вопроса с
+  options - ошибка: страница покажет список ошибок вместо сводки.
+
+  Ответ человека приходит агенту текстом: какие оставленные находки всё-таки поправить, какие поправленные
+  откатить (по id), на каждый вопрос выбранный вариант словами с пометкой "(как предложил агент)", если он совпал
+  с proposal, и дописанное строкой "Дополнение"; в конце коммитить ли (если был commit) и, если человек правил
+  сообщение, новое сообщение строками после "Сообщение коммита:". Неотмеченные находки приняты как есть.
+-->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сводка тикета</title>
+<style>
+  /* Цвета - тёмная тема полотна Hyperloom (src/renderer/src/index.css). Подключить index.css страница не
+     может: браузер-карточка отдаёт ей только её папку, поэтому значения скопированы. Фиолетовое - сделал агент,
+     янтарное - твоё решение, зелёное - готово. Шрифты названы первыми и берутся, если стоят в системе; сеть
+     страница не просит, запасные - системные. */
+  :root {
+    color-scheme: dark;
+    --canvas: #1a1a1a;
+    --surface: #1f1f1f;
+    --raised: #262626;
+    --hover: #2f2f2f;
+    --inset: #161616;
+    --line: #333333;
+    --line-soft: #262626;
+    --text: #ececec;
+    --body: #bdbdbd;
+    --muted: #8f8f8f;
+    --focus: #8ab4ff;
+    --agent: #a98bff;
+    --agent-deep: #241d3d;
+    --lead: #f5b83d;
+    --lead-deep: #30240f;
+    --done: #47d68a;
+    --done-deep: #12291b;
+    --danger: #ff6b6b;
+    --danger-text: #ffa4a4;
+    --danger-surface: #2c1417;
+    --display: "Unbounded", system-ui, sans-serif;
+    --ui: "Onest", system-ui, sans-serif;
+    --mono: "JetBrains Mono", Consolas, "Cascadia Mono", monospace;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+  }
+  * { box-sizing: border-box; }
+  /* Шкала одна на все вкладки: основной текст 14, вторичный 13, метки 11 моноширинным, заголовок тикета 18. */
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--canvas); color: var(--text); font: 14px/1.5 var(--ui); overflow: hidden; -webkit-font-smoothing: antialiased; }
+  button, textarea, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+  /* Колонка во всю высоту карточки: шапка и подвал стоят, прокручивается середина. */
+  main { max-width: 600px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; }
+  .top { flex: none; padding: 16px 16px 0; }
+  .view { flex: 1 1 auto; min-height: 0; overflow: hidden auto; scrollbar-gutter: stable; padding: 2px 16px 16px; }
+  /* minmax(0, 1fr): иначе сообщение коммита без переносов раздвигает колонку, и кнопка отправки уезжает за край. */
+  .foot { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; border-top: 1px solid var(--line); padding: 10px 16px 12px; background: var(--canvas); }
+  .label, .sec, .crumbs, .fh, .tab small, .status, .opt .rec, .foot .lbl { font: 500 11px/1.4 var(--mono); }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes fromR { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+  @keyframes fromL { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { transform: scale(1); } 35% { transform: scale(1.045); } 100% { transform: scale(1); } }
+  @keyframes glow { from { box-shadow: 0 0 0 0 rgba(71, 214, 138, .55); } to { box-shadow: 0 0 0 14px rgba(71, 214, 138, 0); } }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(169, 139, 255, .6); } 50% { box-shadow: 0 0 0 9px rgba(169, 139, 255, 0); } }
+  @keyframes bump { 0% { transform: translateY(0); } 40% { transform: translateY(-5px); color: var(--lead); } 100% { transform: none; } }
+  @keyframes stamp { 0% { opacity: 0; transform: scale(2.2) rotate(-8deg); } 60% { opacity: 1; transform: scale(.92); } 100% { transform: none; } }
+  @keyframes grow { from { transform: scaleX(0); } }
+  @keyframes barup { from { transform: scaleY(0); } }
+  @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+  @keyframes edgeDraw { 0% { stroke-dasharray: 180; stroke-dashoffset: 180; opacity: 0; } 99% { stroke-dasharray: 180; stroke-dashoffset: 0; } 100% { stroke-dasharray: none; opacity: 1; } }
+  @keyframes drawerIn { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+
+  .crumbs { letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .crumbs b { color: var(--text); font-weight: 500; }
+  .crumbs .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--line); }
+  .crumbs .sc { color: var(--agent); }
+  .crumbs .mode-pill { padding: 2px 7px; border-radius: 999px; background: var(--agent-deep); color: var(--agent); letter-spacing: .08em; }
+  .ttl { margin: 6px 0 0; font: 300 18px/1.3 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .ttl .num { color: var(--lead); margin-right: 8px; }
+
+  .tabs { position: relative; display: flex; gap: 4px; margin: 14px 0 16px; border-bottom: 1px solid var(--line); }
+  .tab { border: 0; background: none; padding: 9px 12px; cursor: pointer; color: var(--muted); transition: color .25s; white-space: nowrap; }
+  .tab:hover { color: var(--body); }
+  .tab.on { color: var(--text); }
+  .tab small { display: inline-block; margin-left: 6px; color: var(--muted); }
+  .tab small.bump { animation: bump .45s var(--spring); }
+  .ind { position: absolute; bottom: -1px; height: 2px; background: var(--lead); border-radius: 2px; transition: left .4s var(--spring), width .4s var(--spring); }
+
+  /* Вход вида каскадом; перерисовка по клику (still) не анимирует то, что уже на экране. */
+  .view > * { animation: rise .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+  .view.still > * { animation: none; }
+  .view.R > * { animation-name: fromR; }
+  .view.L > * { animation-name: fromL; }
+
+  .sec { letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 4px 0 10px; display: flex; gap: 10px; align-items: center; }
+  .empty { color: var(--muted); }
+
+  .meter { height: 6px; border-radius: 3px; background: var(--raised); overflow: hidden; display: flex; margin-bottom: 14px; }
+  .meter i { display: block; height: 100%; transform-origin: left; animation: grow .9s var(--ease) both; }
+  .meter .pass { background: var(--done); }
+  .meter .skip { background: var(--lead); animation-delay: .5s; }
+  .meter .fail { background: var(--danger); animation-delay: .7s; }
+  .view.still .meter i { animation: none; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+  .checks li { display: grid; grid-template-columns: 78px 1fr; gap: 8px; padding: 5px 10px; border-radius: 6px; background: var(--surface); border-left: 3px solid var(--line); line-height: 1.45; transition: transform .25s var(--ease), background .25s; }
+  .checks li:hover { transform: translateX(4px); background: var(--raised); }
+  .view:not(.still) .checks li { animation: rise .45s var(--ease) both; animation-delay: calc(var(--n) * 70ms); }
+  .checks .v { display: inline-block; font: 600 11px/1.9 var(--mono); }
+  .view:not(.still) .checks .v { animation: stamp .5s var(--spring) both; animation-delay: calc(var(--n) * 70ms + 250ms); }
+  .checks .what { color: var(--text); font-weight: 500; margin-right: 6px; }
+  .checks .ev { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  /* Строка не выше двух строк, длинное доказательство раскрывает щелчок или Enter. */
+  .checks li { cursor: pointer; }
+  .checks .line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .checks li[aria-expanded="true"] .line { display: block; }
+  .checks .pass { border-color: var(--done); }
+  .checks .pass .v { color: var(--done); }
+  .checks .fail { border-color: var(--danger); }
+  .checks .fail .v { color: var(--danger-text); }
+  .checks .skip { border-color: var(--lead); }
+  .checks .skip .v { color: var(--lead); }
+  .note { color: var(--body); font-size: 13px; margin: 14px 0 0; overflow-wrap: anywhere; }
+
+  .tier { display: inline-flex; align-items: center; gap: 5px; font: 500 11px var(--mono); letter-spacing: 0; text-transform: none; }
+  .tier .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+  .tier .bars i { width: 3px; border-radius: 1px; background: currentColor; opacity: .25; transform-origin: bottom; }
+  .tier .bars i:nth-child(1) { height: 5px; }
+  .tier .bars i:nth-child(2) { height: 8px; }
+  .tier .bars i:nth-child(3) { height: 11px; }
+  .t-hard { color: var(--danger-text); }
+  .t-hard .bars i { opacity: 1; }
+  .t-purpose { color: var(--lead); }
+  .t-purpose .bars i:nth-child(-n+2) { opacity: 1; }
+  .t-lock { color: var(--muted); }
+  .t-lock .bars i:nth-child(1) { opacity: 1; }
+  .view:not(.still) .tier .bars i { animation: barup .5s var(--spring) both; }
+
+  .find { padding: 11px 13px; border-radius: 10px; background: var(--surface); margin-bottom: 8px; border: 1px solid transparent; transition: transform .25s var(--ease), border-color .25s; }
+  .find:hover { transform: translateY(-2px); border-color: var(--line); }
+  .find.flipped { border-color: var(--lead); }
+  .fh { display: flex; gap: 8px; align-items: center; color: var(--muted); flex-wrap: wrap; }
+  .fh .id { color: var(--text); }
+  .fh .where { overflow-wrap: anywhere; }
+  .tag { padding: 3px 7px; border-radius: 999px; border: 1px solid var(--line); }
+  .tag.fixed { color: var(--agent); border-color: var(--agent); background: var(--agent-deep); }
+  .find p { margin: 6px 0 0; overflow-wrap: anywhere; }
+  .find .why { color: var(--muted); font-size: 13px; }
+  pre.diff { margin: 8px 0 0; padding: 8px 0; background: var(--inset); border-radius: 8px; font: 12px/1.7 var(--mono); color: var(--body); overflow-x: auto; }
+  pre.diff span { display: block; padding: 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .view:not(.still) pre.diff span { animation: fromL .5s var(--ease) both; }
+  .diff .add { color: #8fe8b5; background: rgba(71, 214, 138, .08); }
+  .diff .del { color: #ff9b9b; background: rgba(255, 107, 107, .08); }
+  .diff .hunk { color: var(--muted); }
+
+  .toggle { display: inline-flex; gap: 8px; align-items: center; margin-top: 8px; padding: 0; border: 0; background: none; font-size: 13px; color: var(--body); cursor: pointer; user-select: none; white-space: nowrap; }
+  .toggle:disabled { cursor: default; opacity: .6; }
+  .sw { width: 30px; height: 17px; border-radius: 999px; background: var(--raised); position: relative; transition: background .3s; flex-shrink: 0; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--muted); transition: transform .35s var(--spring), background .3s; }
+  .toggle.on .sw { background: var(--lead-deep); }
+  .toggle.on .sw::after { transform: translateX(13px); background: var(--lead); }
+
+  .prog { display: flex; gap: 4px; margin-bottom: 10px; }
+  .seg { flex: 1; height: 5px; padding: 0; border: 0; border-radius: 3px; background: var(--raised); position: relative; overflow: hidden; cursor: pointer; transition: transform .2s; }
+  .seg:hover { transform: scaleY(1.8); }
+  .seg::after { content: ""; position: absolute; inset: 0; background: var(--done); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+  .seg.ok::after { transform: scaleX(1); }
+  .seg.cur { background: color-mix(in srgb, var(--lead) 55%, var(--raised)); }
+  .q { padding: 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); transition: border-color .35s; }
+  .q.done { border-color: color-mix(in srgb, var(--done) 55%, var(--line)); }
+  .q.just { animation: glow .7s ease-out; }
+  /* Вопрос квиза - тот же размер, что текст находки. */
+  .qt { margin: 0; font: 400 14px/1.5 var(--ui); overflow-wrap: anywhere; }
+  .qt .id { font: 500 11px var(--mono); color: var(--lead); margin-right: 6px; }
+  .proposal { margin: 9px 0 0; padding-left: 10px; border-left: 2px solid var(--agent); color: var(--body); font-size: 13px; overflow-wrap: anywhere; }
+  .proposal b { color: var(--agent); font: 500 11px var(--mono); margin-right: 6px; }
+  .opts { display: grid; gap: 7px; margin-top: 12px; }
+  .opt { position: relative; display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--canvas); cursor: pointer; overflow: hidden; transition: border-color .25s, background .25s, transform .3s var(--spring); }
+  .opt:hover:not(:disabled) { border-color: var(--muted); transform: translateX(5px); }
+  .opt:active:not(:disabled) { transform: scale(.98); }
+  .opt:disabled { cursor: default; opacity: .6; }
+  .opt > span:nth-child(2) { overflow-wrap: anywhere; }
+  .opt .key { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font: 500 12px var(--mono); background: var(--raised); transition: background .25s, color .25s, transform .35s var(--spring); }
+  .opt .rec { color: var(--agent); letter-spacing: .06em; text-transform: uppercase; }
+  .opt.recd { border-color: color-mix(in srgb, var(--agent) 55%, var(--line)); }
+  .opt.sel { border-color: var(--lead); background: var(--lead-deep); }
+  .opt.sel .key { background: var(--lead); color: #241a05; transform: rotate(-8deg) scale(1.1); }
+  .opt.just { animation: pop .4s var(--spring); }
+  .ripple { position: absolute; border-radius: 50%; background: rgba(245, 184, 61, .35); transform: scale(0); animation: ripple .6s ease-out forwards; pointer-events: none; }
+  textarea { display: block; width: 100%; margin-top: 10px; min-height: 60px; resize: vertical; background: var(--inset); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; color: var(--text); transition: border-color .25s, box-shadow .25s; }
+  textarea:focus { border-color: var(--lead); outline: none; box-shadow: 0 0 0 3px var(--lead-deep); }
+  textarea::placeholder { color: var(--muted); }
+  textarea:disabled { opacity: .6; }
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+
+  .foot .bar { display: flex; gap: 10px; align-items: center; }
+  .foot .bar.send { justify-content: flex-end; }
+  .foot .lbl { letter-spacing: .12em; text-transform: uppercase; color: var(--muted); flex: none; }
+  .foot .toggle { margin: 0; }
+  .msgbtn { flex: 1; min-width: 0; text-align: left; border: 1px dashed transparent; background: none; border-radius: 6px; padding: 4px 6px; cursor: pointer; font: 13px var(--mono); color: var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: border-color .2s, background .2s; }
+  .msgbtn:hover:not(:disabled) { border-color: var(--line); background: var(--surface); color: var(--text); }
+  .msgbtn:disabled { cursor: default; }
+  .msgbtn.edited { color: var(--lead); }
+  .msgedit { animation: rise .3s var(--ease) both; }
+  .msgedit textarea { margin-top: 0; min-height: 64px; font: 13px/1.5 var(--mono); }
+  .msgedit .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+  .status { flex: 1; color: var(--muted); }
+  .status--done { color: var(--done); animation: rise .4s var(--ease); }
+  .status--error { color: var(--danger-text); }
+
+  .ghost { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 5px 12px; cursor: pointer; color: var(--body); transition: transform .25s var(--spring); }
+  .ghost:hover:not(:disabled) { transform: translateY(-2px); color: var(--text); }
+  .ghost:disabled { opacity: .35; cursor: default; }
+  .primary { border: 0; border-radius: 999px; padding: 8px 18px; background: var(--agent); color: #120d22; font-weight: 600; font-size: 13px; cursor: pointer; flex: none; transition: transform .3s var(--spring), background .3s; }
+  .primary:hover:not(:disabled) { transform: translateY(-2px) scale(1.03); }
+  /* Единственная бесконечная анимация страницы: готовая к отправке кнопка, до отправки. */
+  .primary.ready { animation: pulse 1.8s ease-in-out infinite; }
+  .primary:disabled { background: var(--raised); color: var(--muted); cursor: default; }
+
+  .broken { margin: 16px; background: var(--danger-surface); border: 1px solid var(--danger); border-radius: 8px; padding: 12px 16px; overflow: auto; }
+  .broken h1 { font-size: 16px; margin: 0 0 8px; color: var(--danger-text); }
+  .broken li { color: var(--text); }
+
+  /* Вкладка Карта: Архитектура (слои, узлы, SVG-связи, инспектор) и Потоки */
+  .map-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .subtabs { position: relative; display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--inset); border: 1px solid var(--line); }
+  .subtab { border: 0; background: none; padding: 5px 11px; border-radius: 7px; cursor: pointer; font: 500 13px/1.3 var(--ui); color: var(--muted); transition: color .2s, background .2s, transform .25s var(--spring); display: inline-flex; align-items: center; gap: 6px; }
+  .subtab:hover { color: var(--text); }
+  .subtab.on { background: var(--raised); color: var(--text); }
+  .subtab small { font: 500 11px var(--mono); color: var(--agent); }
+
+  .trust-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--done) 40%, var(--line)); background: color-mix(in srgb, var(--done) 9%, var(--surface)); color: var(--done); font: 500 11px/1.2 var(--mono); cursor: pointer; transition: transform .25s var(--spring), border-color .2s, background .2s; }
+  .trust-btn:hover { transform: translateY(-1px); border-color: var(--done); }
+  .trust-btn.warn { border-color: color-mix(in srgb, var(--lead) 45%, var(--line)); background: color-mix(in srgb, var(--lead) 10%, var(--surface)); color: var(--lead); }
+  .trust-drawer { margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; color: var(--body); animation: drawerIn .28s var(--ease); }
+  .trust-row { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; }
+  .trust-row b { font: 500 11px var(--mono); color: var(--muted); text-transform: uppercase; min-width: 84px; flex: none; }
+  .trust-row .ok { color: var(--done); }
+  .trust-row .gap { color: var(--lead); }
+
+  .chips-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font: 500 11px/1.2 var(--mono); color: var(--body); cursor: pointer; transition: transform .25s var(--spring), opacity .2s, border-color .2s, background .2s; }
+  .chip:hover { transform: translateY(-1px); border-color: var(--muted); }
+  .chip.off { opacity: .42; }
+  .chip.active { border-color: var(--text); background: var(--raised); color: var(--text); }
+  .chip i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .c-new i { background: var(--done); }
+  .c-changed i { background: var(--lead); }
+  .c-removed i { background: var(--danger); }
+  .c-config i { background: var(--agent); }
+  .c-outside i, .c-context i { background: var(--muted); }
+  .c-existing i { background: var(--focus); }
+
+  .rev-prog { display: inline-flex; align-items: center; gap: 8px; font: 500 11px var(--mono); color: var(--muted); }
+  .next-btn { border: 1px solid var(--line); background: var(--surface); color: var(--body); padding: 4px 9px; border-radius: 999px; font: 500 11px var(--mono); cursor: pointer; transition: transform .25s var(--spring), border-color .2s, color .2s; }
+  .next-btn:hover { transform: translateY(-1px); border-color: var(--agent); color: var(--text); }
+
+  .graph-stage { position: relative; padding: 12px; border-radius: 14px; background: radial-gradient(circle at 18% 0%, rgba(169, 139, 255, .07), transparent 45%), radial-gradient(circle at 85% 95%, rgba(71, 214, 138, .05), transparent 42%), var(--inset); border: 1px solid var(--line); }
+  .edges-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
+  .edge-path { fill: none; stroke: #464646; stroke-width: 1.5; stroke-linecap: round; animation: edgeDraw .65s var(--ease) both; transition: stroke .22s, stroke-width .22s, opacity .22s; }
+  .edge-path.dim, .edge-arrow.dim { opacity: .12; }
+  .edge-path.hi { stroke: var(--agent); stroke-width: 2.2; stroke-dasharray: 6 6; }
+  .edge-path.hi-out { stroke: var(--lead); }
+  .edge-arrow { fill: #555; transition: fill .22s, opacity .22s; }
+  .edge-arrow.hi { fill: var(--agent); }
+  .edge-arrow.hi-out { fill: var(--lead); }
+  .edge-lbl-bg { fill: #171717; stroke: var(--line); stroke-width: 1; transition: opacity .2s, stroke .2s; }
+  .edge-lbl-bg.hi { stroke: var(--agent); }
+  .edge-lbl-txt { font: 500 11px/1 var(--mono); fill: var(--body); text-anchor: middle; dominant-baseline: central; }
+  .edge-grp { opacity: 0; transition: opacity .2s; }
+  .edge-grp.show { opacity: 1; }
+
+  .layers { position: relative; z-index: 2; display: grid; gap: 18px; }
+  .layer { position: relative; padding: 10px 10px 12px; border-radius: 11px; background: rgba(255, 255, 255, .018); border: 1px dashed rgba(255, 255, 255, .07); }
+  .layer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .layer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 10px; }
+
+  .node-card { position: relative; text-align: left; padding: 9px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); cursor: pointer; transition: transform .28s var(--spring), border-color .22s, background .22s, opacity .25s, box-shadow .25s; display: grid; gap: 5px; animation: rise .42s var(--ease) both; animation-delay: calc(var(--ni, 0) * 35ms); }
+  .view.still .node-card { animation: none; }
+  .node-card:hover { transform: translateY(-2px); background: var(--raised); border-color: #555; }
+  .st-new { border-left: 3px solid var(--done); }
+  .st-changed { border-left: 3px solid var(--lead); }
+  .st-removed { border-left: 3px solid var(--danger); }
+  .st-config { border-left: 3px solid var(--agent); }
+  .st-outside, .st-context { border-style: dashed; opacity: .82; }
+  .st-existing { border-left: 3px solid var(--focus); }
+  .node-card.dim { opacity: .24; transform: none; }
+  .node-card.nb { border-color: color-mix(in srgb, var(--agent) 55%, var(--line)); opacity: 1; }
+  .node-card.sel { border-color: var(--agent); background: var(--raised); box-shadow: 0 0 0 2px rgba(169, 139, 255, .28), 0 10px 24px rgba(0, 0, 0, .35); transform: translateY(-2px); opacity: 1; }
+  .node-card.reviewed::after { content: ""; position: absolute; inset: 0; border-radius: 9px; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(71, 214, 138, .22); }
+
+  .node-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 500 11px/1 var(--mono); color: var(--muted); }
+  .node-kind { display: inline-flex; align-items: center; gap: 4px; text-transform: uppercase; letter-spacing: .06em; }
+  .node-badge { padding: 2px 5px; border-radius: 5px; font: 600 11px/1 var(--mono); }
+  .b-new { color: var(--done); background: var(--done-deep); }
+  .b-changed { color: var(--lead); background: var(--lead-deep); }
+  .b-removed { color: var(--danger-text); background: var(--danger-surface); }
+  .b-config { color: var(--agent); background: var(--agent-deep); }
+  .b-outside, .b-context { color: var(--muted); background: var(--raised); }
+  .b-existing { color: var(--focus); background: rgba(138, 180, 255, .12); }
+  .node-title { font: 500 13px/1.3 var(--ui); color: var(--text); overflow-wrap: anywhere; }
+  .node-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 500 11px/1.2 var(--mono); color: var(--muted); }
+  .node-meta .rev-dot { color: var(--done); }
+  .node-meta .note-dot { color: var(--lead); }
+
+  .inspector { margin-top: 12px; padding: 13px 14px; border-radius: 12px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--agent) 45%, var(--line)); animation: drawerIn .28s var(--ease); display: grid; gap: 10px; }
+  .insp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .insp-title { margin: 0; font: 600 14px/1.3 var(--ui); color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
+  .insp-path { font: 500 11px/1.4 var(--mono); color: var(--agent); overflow-wrap: anywhere; }
+  .insp-actions { display: flex; gap: 6px; align-items: center; flex: none; }
+  .icon-btn { border: 1px solid var(--line); background: var(--canvas); color: var(--body); padding: 4px 9px; border-radius: 999px; font: 500 11px/1.2 var(--mono); cursor: pointer; transition: border-color .2s, background .2s, transform .25s var(--spring), color .2s; }
+  .icon-btn:hover { border-color: var(--muted); color: var(--text); transform: translateY(-1px); }
+  .icon-btn.ok { border-color: var(--done); background: var(--done-deep); color: var(--done); }
+  .insp-sum { margin: 0; font-size: 13px; color: var(--body); overflow-wrap: anywhere; }
+  .insp-sub { display: grid; gap: 5px; }
+  .insp-lbl { font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .fields-list { display: flex; flex-wrap: wrap; gap: 5px; }
+  .field-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 6px; background: var(--inset); border: 1px solid var(--line); font: 500 11px/1.3 var(--mono); color: var(--body); }
+  .field-pill.f-added { border-color: color-mix(in srgb, var(--done) 45%, var(--line)); color: #9beec0; }
+  .field-pill.f-modified { border-color: color-mix(in srgb, var(--lead) 45%, var(--line)); color: #f8d483; }
+  .field-pill.f-removed { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); color: var(--danger-text); text-decoration: line-through; }
+  .rel-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rel-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--canvas); font: 500 11px/1.2 var(--mono); color: var(--body); cursor: pointer; transition: border-color .2s, transform .25s var(--spring), color .2s; }
+  .rel-pill:hover { border-color: var(--agent); color: var(--text); transform: translateY(-1px); }
+  .rel-pill b { color: var(--agent); font-weight: 500; }
+  .code-box { background: var(--inset); border: 1px solid var(--line-soft); border-radius: 8px; padding: 8px 0; font: 11px/1.6 var(--mono); overflow-x: auto; }
+  .code-line { display: grid; grid-template-columns: 34px 1fr; padding: 0 10px; color: var(--muted); }
+  .code-line.hit { background: rgba(169, 139, 255, .14); color: var(--text); border-left: 2px solid var(--agent); }
+  .code-ln { user-select: none; opacity: .6; }
+  .code-tx { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .insp-note-row { display: flex; gap: 6px; align-items: center; }
+  .insp-note-row input { flex: 1; min-width: 0; background: var(--inset); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; color: var(--text); }
+  .insp-note-row input:focus { outline: none; border-color: var(--lead); }
+  .insp-note-row input:disabled { opacity: .6; }
+
+  .flow-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .flow-pill { border: 1px solid var(--line); background: var(--surface); color: var(--body); padding: 5px 11px; border-radius: 999px; font-size: 13px; cursor: pointer; transition: border-color .2s, background .2s, transform .25s var(--spring); }
+  .flow-pill:hover { border-color: var(--muted); transform: translateY(-1px); }
+  .flow-pill.on { border-color: var(--agent); background: var(--agent-deep); color: var(--text); }
+  .flow-canvas { padding: 12px; border-radius: 14px; background: var(--inset); border: 1px solid var(--line); display: grid; gap: 10px; }
+  .flow-tree { display: grid; gap: 0; }
+  .flow-conn { margin-left: 19px; height: 16px; width: 2px; background: linear-gradient(to bottom, #444, #555); position: relative; }
+  .flow-conn::after { content: ""; position: absolute; bottom: -2px; left: -3px; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid #666; }
+  .step-card { width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); cursor: pointer; transition: transform .25s var(--spring), border-color .2s, background .2s, box-shadow .25s; animation: rise .35s var(--ease) both; animation-delay: calc(var(--si, 0) * 45ms); }
+  .view.still .step-card { animation: none; }
+  .step-card:hover { transform: translateX(3px); background: var(--raised); border-color: #555; }
+  .step-card.on { border-color: var(--agent); background: var(--raised); box-shadow: 0 0 0 2px rgba(169, 139, 255, .24); }
+  .step-card.is-dec { border-color: color-mix(in srgb, var(--lead) 45%, var(--line)); background: linear-gradient(90deg, rgba(245, 184, 61, .06), var(--surface) 45%); }
+  .step-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .step-icon { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font: 600 11px var(--mono); flex: none; background: var(--raised); color: var(--body); }
+  .is-dec .step-icon { background: var(--lead-deep); color: var(--lead); transform: rotate(45deg); border-radius: 4px; }
+  .is-dec .step-icon span { transform: rotate(-45deg); display: block; }
+  .step-lbl { font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+  .step-src { font: 500 11px var(--mono); color: var(--muted); flex: none; }
+  .branches { margin-left: 19px; padding-left: 16px; border-left: 2px solid #353535; display: grid; gap: 8px; padding-top: 8px; }
+  .branch { display: grid; gap: 6px; position: relative; }
+  .branch::before { content: ""; position: absolute; left: -16px; top: 14px; width: 14px; height: 2px; background: #353535; }
+  .branch-tag { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 2px 8px; border-radius: 999px; font: 600 11px/1.3 var(--mono); background: var(--raised); border: 1px solid var(--line); color: var(--body); }
+  .branch-tag.yes { color: var(--done); border-color: color-mix(in srgb, var(--done) 40%, var(--line)); }
+  .branch-tag.no { color: var(--danger-text); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+  .shared-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; border: 1px dashed var(--agent); background: var(--agent-deep); color: var(--agent); font: 500 11px var(--mono); cursor: pointer; }
+
+  .explain-notes { margin-top: 12px; display: grid; gap: 6px; }
+  .ex-note { padding: 9px 11px; border-radius: 10px; background: var(--surface); border-left: 3px solid var(--agent); font-size: 13px; color: var(--body); overflow-wrap: anywhere; }
+  .ex-note b { color: var(--text); font-weight: 500; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="application/json" id="summary-data">
+{
+  "project": "bass-cargo",
+  "scratch": "homepage",
+  "ticket": {
+    "number": "06",
+    "title": "Пакет автономной передачи заказчику (HandoverPackage)",
+    "path": "_scratch/homepage/issues/06-handover-package.md"
+  },
+  "checks": [
+    {
+      "what": "tests",
+      "verdict": "pass",
+      "evidence": "npm test: tests 32 / pass 32 / fail 0 (до правок было так же: 32/0)"
+    },
+    {
+      "what": "typecheck",
+      "verdict": "pass",
+      "evidence": "npm run typecheck (tsc --noEmit): без вывода, exit 0"
+    },
+    {
+      "what": "build",
+      "verdict": "pass",
+      "evidence": "npm run build: 5 page(s) built, exit 0"
+    },
+    {
+      "what": "критерий 1: аудит секретов и адресов разработчика",
+      "verdict": "pass",
+      "evidence": "git ls-files без _scratch/graphify-out/бинарников (53 файла): vldmr/vslv/bass-cargo.pages.dev найдены только в public/admin/config.yml:3; паттерны токенов (ghp_, gho_, github_pat_, 40 hex, AKIA, PRIVATE KEY): 0 совпадений; .env в git нет. Красный тест до правки: repo client-acme/site ронял cms-config.test.mjs, после правки 3/3 pass. Spec-ревью независимо подтвердило"
+    },
+    {
+      "what": "критерий 2: docs/handover.md",
+      "verdict": "pass",
+      "evidence": "файл создан, 6 шагов (репозиторий, Pages, домен+SSL, OAuth App, repo в config.yml, проверка); имена GITHUB_CLIENT_ID/SECRET и /api/callback сверены с functions/api/*.js grep-ом; Spec-ревью: met. Названия кнопок в панелях GitHub и Cloudflare и живой переезд на чужие аккаунты НЕ проверялись"
+    },
+    {
+      "what": "критерий 3: docs/editor-guide.md",
+      "verdict": "pass",
+      "evidence": "файл создан: вход, 4 Locale, тарифы, фото, Publish, 30-45 с, 500 сборок/мес; правила валидации и список запрещённых слов сверены с src/lib/content.ts; Spec-ревью: met. Интерфейс Decap (подписи кнопок Publish now) в браузере НЕ проверялся"
+    },
+    {
+      "what": "критерий 4: финальная сборка и автотесты по трём точкам",
+      "verdict": "pass",
+      "evidence": "npm run build + npm test (32/0) + typecheck; Spec-ревью дополнительно: npm run check 0 ошибок"
+    },
+    {
+      "what": "типографика новых документов",
+      "verdict": "pass",
+      "evidence": "Select-String по docs/handover.md и docs/editor-guide.md на длинное и короткое тире, ёлочки, типографские кавычки, многоточие, nbsp: 0 совпадений"
+    },
+    {
+      "what": "живой переезд по handover.md на чужие аккаунты, вход в /admin на боевом домене",
+      "verdict": "skip",
+      "evidence": "не делалось: нужны аккаунты заказчика, домен и OAuth App. Проверить так: пройти шаги 1-6 на тестовых аккаунтах"
+    },
+    {
+      "what": "граф graphify --update",
+      "verdict": "pass",
+      "evidence": "288 -> 301 узлов, 348 -> 367 рёбер, health check: 0 dangling"
+    }
+  ],
+  "note": "Новых тестов не добавлялось: критерии 1-3 это аудит и документы. Правки тестов остались внутри согласованных точек подмены (схема контента/конфиг и OAuth). Критерий 5 тикета 05 (живой цикл /admin) по-прежнему открыт и зависит от пуша в main и настройки OAuth в Cloudflare.",
+  "findings": [
+    {
+      "id": "S1",
+      "tier": "hard",
+      "text": "editor-guide.md обещал, что в тексте ошибки сборки указаны язык и название поля, а content.ts этого не делает (empty string field, Forbidden marker, tariffs identical)",
+      "file": "docs/editor-guide.md",
+      "line": 76,
+      "outcome": "fixed",
+      "diff": "-Сообщение указывает, какое поле неверно (язык и название поля написаны в тексте ошибки).\n+Сообщение называет язык и причину, но не всегда конкретное поле: сверьте поля, которые вы меняли в этой публикации."
+    },
+    {
+      "id": "S2",
+      "tier": "lock",
+      "text": "(то же, что P2 Spec-оси) в таблице блоков Бренд и Шапка и меню слиты в одну строку, в config.yml это два блока",
+      "file": "docs/editor-guide.md",
+      "line": 26,
+      "outcome": "fixed",
+      "diff": "-| Бренд, Шапка и меню | ... |\n+| Бренд | ... |\n+| Шапка и меню | ... |"
+    }
+  ],
+  "questions": [
+    {
+      "id": "S3",
+      "tier": "lock",
+      "text": "(то же, что P1 Spec-оси) В разделе 5 editor-guide.md сказано \"Alt-текст, где он предусмотрен\", но у заменяемых фото карточек Alt-поля в админке нет (оно только у защищённых Hero и миссии). Что сделать?",
+      "options": [
+        "Убрать пункт про Alt-текст из раздела 5",
+        "Оставить как есть (формулировка условная)"
+      ],
+      "proposal": 0
+    },
+    {
+      "id": "S4",
+      "tier": "purpose",
+      "text": "new pattern: проверка backend.repo в tests/cms-config.test.mjs переведена с точного значения на форматный regex owner/name, чтобы после смены репозитория клиентом npm test не краснел. Правило в CODING_STANDARDS.md или откат?",
+      "options": [
+        "Правило в CODING_STANDARDS.md: настройки, которые меняет заказчик при передаче, в тестах проверяются по формату, а не по значению",
+        "Откат к точному значению"
+      ],
+      "proposal": 0
+    }
+  ],
+  "commit": {
+    "message": "feat(handover): add migration and editor guides, decouple tests from developer repo"
+  }
+}
+</script>
+<script id="summary-logic">
+"use strict";
+
+// Логика страницы. Функции сверху - чистые, их гоняет src/main/summary-template.check.ts; всё, что трогает
+// DOM, живёт в boot и запускается только в браузере.
+
+const MODES = { ticket: 1, explain: 1 };
+const VERDICTS = { pass: "PASS", skip: "НЕ СДЕЛАНО", fail: "FAIL" };
+const TIERS = { hard: 3, purpose: 2, lock: 1 };
+const STATUS_META = {
+  new: { label: "+ новое", cls: "new" },
+  changed: { label: "~ изменено", cls: "changed" },
+  removed: { label: "- удалено", cls: "removed" },
+  config: { label: "◆ конфиг", cls: "config" },
+  context: { label: "· контекст", cls: "context" },
+  outside: { label: "○ внешнее", cls: "outside" },
+  existing: { label: "= в модуле", cls: "existing" },
+};
+const KIND_ICON = { table: "▤", model: "◉", endpoint: "⇄", service: "⚙", config: "⚑", enum: "◇", job: "↻", component: "▣", outside: "○" };
+const FIELD_CHANGES = { added: 1, modified: 1, removed: 1 };
+const LETTERS = "абвгдежзик";
+const TABS = [["check", "Проверка"], ["findings", "Находки"], ["review", "Ревью"]];
+const ANSWER = "hyperloom:summary-answer";
+const DELIVERED = "hyperloom:summary-delivered";
+const DELIVERY_TIMEOUT_MS = 5000;
+
+const isText = (value) => typeof value === "string" && value.trim() !== "";
+const isObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+const isNonNegInt = (value) => Number.isInteger(value) && value >= 0;
+const baseName = (filePath) => filePath.split(/[\\/]/).pop();
+
+function checkSnippet(snippet, at, errors) {
+  if (!isObject(snippet)) return errors.push(`${at}: нужен объект`);
+  if (!Number.isInteger(snippet.start) || snippet.start < 1) errors.push(`${at}.start: нужно целое от 1`);
+  const validLines = Array.isArray(snippet.lines) && snippet.lines.length > 0 && snippet.lines.every((line) => typeof line === "string");
+  if (!validLines) errors.push(`${at}.lines: нужен непустой массив строк`);
+  if (!Number.isInteger(snippet.hit)) errors.push(`${at}.hit: нужно целое`);
+  else if (Number.isInteger(snippet.start) && validLines && (snippet.hit < snippet.start || snippet.hit >= snippet.start + snippet.lines.length)) {
+    errors.push(`${at}.hit: строка hit вне lines`);
+  }
+}
+
+function checkVerified(verified, errors) {
+  if (verified === undefined) return;
+  if (!isObject(verified)) return errors.push("map.verified: нужен объект");
+  if (!isNonNegInt(verified.checked)) errors.push("map.verified.checked: нужно целое от 0");
+  for (const field of ["notCheckable", "filesTotal", "filesMapped"]) {
+    if (verified[field] !== undefined && !isNonNegInt(verified[field])) errors.push(`map.verified.${field}: нужно целое от 0`);
+  }
+}
+
+function checkNode(node, nat, nodeIds, errors) {
+  if (!isObject(node)) return errors.push(`${nat}: нужен объект`);
+  if (!isText(node.id)) errors.push(`${nat}.id: нужна строка`);
+  else if (nodeIds.has(node.id)) errors.push(`${nat}.id: дубликат узла ${node.id}`);
+  else nodeIds.add(node.id);
+  if (!isText(node.label)) errors.push(`${nat}.label: нужна строка`);
+  if (!isText(node.kind)) errors.push(`${nat}.kind: нужна строка`);
+  if (!Object.hasOwn(STATUS_META, node.status)) errors.push(`${nat}.status: неверный статус`);
+  if (node.path !== undefined && typeof node.path !== "string") errors.push(`${nat}.path: нужна строка`);
+  if (!isText(node.summary)) errors.push(`${nat}.summary: нужна строка`);
+  if (node.diff !== undefined && typeof node.diff !== "string") errors.push(`${nat}.diff: нужна строка`);
+  if (node.fields !== undefined) {
+    if (!Array.isArray(node.fields)) errors.push(`${nat}.fields: нужен массив`);
+    else node.fields.forEach((field, fi) => {
+      const fat = `${nat}.fields[${fi}]`;
+      if (!isObject(field)) return errors.push(`${fat}: нужен объект`);
+      if (!isText(field.name)) errors.push(`${fat}.name: нужна строка`);
+      if (field.change !== undefined && !Object.hasOwn(FIELD_CHANGES, field.change)) errors.push(`${fat}.change: нужно added, modified или removed`);
+    });
+  }
+  if (node.snippet !== undefined) checkSnippet(node.snippet, `${nat}.snippet`, errors);
+}
+
+function checkEdge(edge, eat, hasLayers, nodeIds, errors) {
+  if (!isObject(edge)) return errors.push(`${eat}: нужен объект`);
+  for (const end of ["from", "to"]) {
+    if (!isText(edge[end])) errors.push(`${eat}.${end}: нужна строка`);
+    else if (hasLayers && !nodeIds.has(edge[end])) errors.push(`${eat}.${end}: нет узла ${edge[end]}`);
+  }
+  if (edge.label !== undefined && !isText(edge.label)) errors.push(`${eat}.label: нужна строка`);
+}
+
+function checkMap(map, errors) {
+  const nodeIds = new Set();
+  if (!isObject(map)) {
+    errors.push("map: нужен объект");
+    return nodeIds;
+  }
+  if (map.title !== undefined && !isText(map.title)) errors.push("map.title: нужна строка");
+  checkVerified(map.verified, errors);
+  for (const listName of ["omitted", "gaps"]) {
+    if (map[listName] === undefined) continue;
+    if (!Array.isArray(map[listName])) errors.push(`map.${listName}: нужен массив`);
+    else map[listName].forEach((item, index) => { if (!isText(item)) errors.push(`map.${listName}[${index}]: нужна строка`); });
+  }
+  const hasLayers = Array.isArray(map.layers) && map.layers.length > 0;
+  if (!hasLayers) {
+    errors.push("map.layers: нужен непустой массив");
+  } else {
+    map.layers.forEach((layer, li) => {
+      const lat = `map.layers[${li}]`;
+      if (!isObject(layer)) return errors.push(`${lat}: нужен объект`);
+      if (!isText(layer.name)) errors.push(`${lat}.name: нужна строка`);
+      if (!Array.isArray(layer.nodes)) return errors.push(`${lat}.nodes: нужен массив`);
+      layer.nodes.forEach((node, ni) => checkNode(node, `${lat}.nodes[${ni}]`, nodeIds, errors));
+    });
+  }
+  if (!Array.isArray(map.edges)) errors.push("map.edges: нужен массив");
+  else map.edges.forEach((edge, ei) => checkEdge(edge, `map.edges[${ei}]`, hasLayers, nodeIds, errors));
+  return nodeIds;
+}
+
+function checkStep(step, key, sat, steps, hasMap, nodeIds, errors) {
+  if (!isObject(step)) return errors.push(`${sat}: нужен объект`);
+  if (!isText(step.id)) errors.push(`${sat}.id: нужна строка`);
+  else if (step.id !== key) errors.push(`${sat}.id: должен совпадать с ключом ${key}`);
+  if (!isText(step.label)) errors.push(`${sat}.label: нужна строка`);
+  if (step.kind !== undefined && !isText(step.kind)) errors.push(`${sat}.kind: нужна строка`);
+  if (step.status !== undefined && !Object.hasOwn(STATUS_META, step.status)) errors.push(`${sat}.status: неверный статус`);
+  if (step.box !== undefined) {
+    if (!isText(step.box)) errors.push(`${sat}.box: нужна строка`);
+    else if (hasMap && !nodeIds.has(step.box)) errors.push(`${sat}.box: нет узла ${step.box}`);
+  }
+  if (step.path !== undefined && typeof step.path !== "string") errors.push(`${sat}.path: нужна строка`);
+  if (step.snippet !== undefined) checkSnippet(step.snippet, `${sat}.snippet`, errors);
+  if (step.next !== undefined) {
+    if (!isText(step.next)) errors.push(`${sat}.next: нужна строка`);
+    else if (!Object.hasOwn(steps, step.next)) errors.push(`${sat}.next: нет шага ${step.next}`);
+  }
+  if (step.branches === undefined) return;
+  if (!Array.isArray(step.branches) || !step.branches.length) return errors.push(`${sat}.branches: нужен непустой массив`);
+  step.branches.forEach((branch, bi) => {
+    const bat = `${sat}.branches[${bi}]`;
+    if (!isObject(branch)) return errors.push(`${bat}: нужен объект`);
+    if (!isText(branch.label)) errors.push(`${bat}.label: нужна строка`);
+    if (branch.tone !== undefined && !isText(branch.tone)) errors.push(`${bat}.tone: нужна строка`);
+    if (!isText(branch.next)) errors.push(`${bat}.next: нужна строка`);
+    else if (!Object.hasOwn(steps, branch.next)) errors.push(`${bat}.next: нет шага ${branch.next}`);
+  });
+}
+
+function checkFlows(flows, hasMap, nodeIds, errors) {
+  if (!Array.isArray(flows)) return errors.push("flows: нужен массив");
+  const flowIds = new Set();
+  flows.forEach((flow, fi) => {
+    const fat = `flows[${fi}]`;
+    if (!isObject(flow)) return errors.push(`${fat}: нужен объект`);
+    if (!isText(flow.id)) errors.push(`${fat}.id: нужна строка`);
+    else if (flowIds.has(flow.id)) errors.push(`${fat}.id: дубликат потока ${flow.id}`);
+    else flowIds.add(flow.id);
+    if (!isText(flow.title)) errors.push(`${fat}.title: нужна строка`);
+    const steps = isObject(flow.steps) ? flow.steps : null;
+    const stepKeys = steps ? Object.keys(steps) : [];
+    if (!steps || !stepKeys.length) {
+      if (!isText(flow.start)) errors.push(`${fat}.start: нужна строка`);
+      return errors.push(`${fat}.steps: нужен непустой объект шагов`);
+    }
+    if (!isText(flow.start)) errors.push(`${fat}.start: нужна строка`);
+    else if (!Object.hasOwn(steps, flow.start)) errors.push(`${fat}.start: нет шага ${flow.start}`);
+    for (const key of stepKeys) checkStep(steps[key], key, `${fat}.steps.${key}`, steps, hasMap, nodeIds, errors);
+  });
+}
+
+/** Данные сводки из текста блока: { data } или { errors } - что именно не так, по строке на поле. */
+function parseSummary(text) {
+  let raw;
+  try {
+    raw = JSON.parse(text);
+  } catch (error) {
+    return { errors: ["данные не разбираются как JSON: " + error.message] };
+  }
+  if (!isObject(raw)) return { errors: ["данные - не объект"] };
+
+  const errors = [];
+  const need = (value, at, optional) => {
+    if (!(optional && value === undefined) && !isText(value)) errors.push(`${at}: нужна строка`);
+  };
+  const each = (name, check) => {
+    if (!Array.isArray(raw[name])) return errors.push(`${name}: нужен массив`);
+    raw[name].forEach((item, index) => (isObject(item) ? check(item, `${name}[${index}]`) : errors.push(`${name}[${index}]: нужен объект`)));
+  };
+
+  need(raw.project, "project");
+  need(raw.scratch, "scratch", true);
+  const mode = raw.mode === undefined ? "ticket" : Object.hasOwn(MODES, raw.mode) ? raw.mode : null;
+  if (!mode) errors.push("mode: нужно ticket или explain");
+  const isExplain = mode === "explain";
+  if (isExplain) need(raw.title, "title");
+  else need(raw.title, "title", true);
+
+  const ticket = isObject(raw.ticket) ? raw.ticket : null;
+  const number = typeof ticket?.number === "number" ? String(ticket.number) : ticket?.number;
+  if (!isExplain || raw.ticket !== undefined) {
+    if (!ticket) errors.push("нет ticket");
+    else {
+      if (!isText(number)) errors.push("ticket.number: нужна строка или число");
+      need(ticket.title, "ticket.title");
+      if (ticket.path !== undefined && typeof ticket.path !== "string") errors.push("ticket.path: нужна строка");
+    }
+  }
+
+  if (!isExplain || raw.checks !== undefined) {
+    each("checks", (check, at) => {
+      need(check.what, `${at}.what`);
+      if (!Object.hasOwn(VERDICTS, check.verdict)) errors.push(`${at}.verdict: нужно pass, fail или skip`);
+      need(check.evidence, `${at}.evidence`);
+    });
+  }
+  need(raw.note, "note", true);
+  if (raw.notes !== undefined) {
+    each("notes", (item, at) => {
+      need(item.title, `${at}.title`);
+      need(item.text, `${at}.text`);
+    });
+  }
+
+  if (!isExplain || raw.findings !== undefined) {
+    each("findings", (finding, at) => {
+      need(finding.id, `${at}.id`);
+      if (finding.severity !== undefined) errors.push(`${at}.severity: поля больше нет, тяжесть - tier`);
+      if (!Object.hasOwn(TIERS, finding.tier)) errors.push(`${at}.tier: нужно hard, purpose или lock`);
+      need(finding.text, `${at}.text`);
+      if (finding.outcome !== "fixed" && finding.outcome !== "left") errors.push(`${at}.outcome: нужно fixed или left`);
+      if (finding.outcome === "left") need(finding.reason, `${at}.reason`);
+      if (finding.file !== undefined && typeof finding.file !== "string") errors.push(`${at}.file: нужна строка`);
+      if (finding.line !== undefined && !(Number.isInteger(finding.line) && finding.line > 0)) errors.push(`${at}.line: нужно целое от 1`);
+      if (finding.diff !== undefined && typeof finding.diff !== "string") errors.push(`${at}.diff: нужна строка`);
+    });
+  }
+
+  if (!isExplain || raw.questions !== undefined) {
+    each("questions", (question, at) => {
+      need(question.id, `${at}.id`);
+      if (question.tier !== undefined && !Object.hasOwn(TIERS, question.tier)) errors.push(`${at}.tier: нужно hard, purpose или lock`);
+      need(question.text, `${at}.text`);
+      const { options, proposal } = question;
+      if (options === undefined) return need(proposal, `${at}.proposal`, true);
+      if (!Array.isArray(options) || options.length < 2 || options.length > LETTERS.length || !options.every(isText)) {
+        errors.push(`${at}.options: нужно от 2 до ${LETTERS.length} строк`);
+      } else if (typeof proposal === "string") errors.push(`${at}.proposal: у вопроса с options нужен номер варианта с 0`);
+      else if (proposal !== undefined && !(Number.isInteger(proposal) && proposal >= 0 && proposal < options.length)) {
+        errors.push(`${at}.proposal: нет варианта с номером ${proposal}`);
+      }
+    });
+  }
+
+  if (raw.commit !== undefined) {
+    if (!isObject(raw.commit)) errors.push("commit: нужен объект");
+    else need(raw.commit.message, "commit.message");
+  }
+  const hasMap = raw.map !== undefined;
+  const nodeIds = hasMap ? checkMap(raw.map, errors) : new Set();
+  if (raw.flows !== undefined) checkFlows(raw.flows, hasMap, nodeIds, errors);
+  if (isExplain && !hasMap && !(Array.isArray(raw.flows) && raw.flows.length > 0)) {
+    errors.push("map: в режиме explain нужен map или непустой flows");
+  }
+
+  if (errors.length) return { errors };
+  return {
+    data: {
+      mode,
+      title: raw.title,
+      project: raw.project,
+      scratch: raw.scratch,
+      ticket: ticket ? { number, title: ticket.title, path: ticket.path } : undefined,
+      checks: raw.checks ?? [],
+      note: raw.note,
+      notes: raw.notes,
+      findings: raw.findings ?? [],
+      questions: raw.questions ?? [],
+      commit: raw.commit,
+      map: raw.map,
+      flows: raw.flows,
+    },
+  };
+}
+
+function counts(data) {
+  const verdict = (name) => data.checks.filter((check) => check.verdict === name).length;
+  const fixed = data.findings.filter((finding) => finding.outcome === "fixed").length;
+  return { pass: verdict("pass"), skip: verdict("skip"), fail: verdict("fail"), fixed, left: data.findings.length - fixed, questions: data.questions.length };
+}
+
+/** Вкладки сводки: в режиме explain только Карта; иначе Карта добавляется если переданы map или непустой flows. */
+function tabsFor(data) {
+  if (data.mode === "explain") return [["map", "Карта"]];
+  return data.map || data.flows?.length ? [...TABS, ["map", "Карта"]] : TABS;
+}
+
+/** В режиме explain - Карта; иначе есть вопросы - Ревью, где нужен человек, нет - Проверка. */
+function initialTab(data) {
+  if (data.mode === "explain") return "map";
+  return data.questions.length ? "review" : "check";
+}
+
+/** Шаги квиза - только вопросы. */
+function quizSteps(data) {
+  return data.questions.map((_, index) => ({ key: `q${index + 1}`, index }));
+}
+
+/** Черновик: flip - места находок, где решение агента развёрнуто; pick - номер варианта по месту вопроса (null -
+ *  не выбран); own - свой ответ или дополнение по месту вопроса; commit - "закоммитить"; msg - правленое сообщение
+ *  коммита (null - предложенное); step - открытый вопрос квиза; sent - ответ доставлен; notes - заметки по узлам. */
+function emptyDraft() {
+  return { flip: [], pick: [], own: [], commit: true, msg: null, step: 0, sent: false, notes: {} };
+}
+
+/** Черновик из хранилища; чужое или битое значение - пустой черновик, а не ошибка. */
+function readDraft(stored) {
+  try {
+    const draft = JSON.parse(stored);
+    if (!isObject(draft) || !Array.isArray(draft.flip)) return emptyDraft();
+    const list = (value, keep) => (Array.isArray(value) ? value.map(keep) : []);
+    const notes = isObject(draft.notes)
+      ? Object.fromEntries(Object.entries(draft.notes).filter(([id, value]) => isText(id) && typeof value === "string"))
+      : {};
+    return {
+      flip: draft.flip.filter((index) => Number.isInteger(index) && index >= 0),
+      pick: list(draft.pick, (index) => (Number.isInteger(index) && index >= 0 ? index : null)),
+      own: list(draft.own, (text) => (typeof text === "string" ? text : "")),
+      commit: draft.commit !== false,
+      msg: typeof draft.msg === "string" ? draft.msg : null,
+      step: Number.isInteger(draft.step) && draft.step >= 0 ? draft.step : 0,
+      sent: draft.sent === true,
+      notes,
+    };
+  } catch {
+    return emptyDraft();
+  }
+}
+
+/** Ключ черновика: путь страницы плюс отпечаток данных. Переписанная сводка - новый ключ и чистая форма. */
+function draftKey(pathname, text) {
+  // FNV-1a: отпечатку нужна только разница между версиями данных, а не стойкость.
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index++) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return `hyperloom:summary:${pathname}:${(hash >>> 0).toString(16)}`;
+}
+
+/** На вопрос ответили: выбран вариант или написан свой ответ. */
+function answered(draft, index) {
+  return Number.isInteger(draft.pick[index]) || isText(draft.own[index]);
+}
+
+function pending(data, draft) {
+  return data.questions.filter((_, index) => !answered(draft, index)).length;
+}
+
+/** Отправить можно, пока не отправлено, режим не explain и у каждого вопроса есть ответ. */
+function canSend(data, draft) {
+  return data.mode !== "explain" && !draft.sent && pending(data, draft) === 0;
+}
+
+/** Сообщение правили: не пустое и не то, что предложил агент. */
+function msgEdited(data, draft) {
+  return !!data.commit && isText(draft.msg) && draft.msg.trim() !== data.commit.message.trim();
+}
+
+/** Текст ответа агенту: развороты находок по id, ответ на каждый вопрос (вариант словами, пометка согласия,
+ *  дополнение), решение по коммиту и правленое сообщение. */
+function answerText(data, draft) {
+  const flipped = (outcome) =>
+    data.findings.filter((finding, index) => finding.outcome === outcome && draft.flip.includes(index)).map((finding) => `- ${finding.id}: ${finding.text}`);
+  const fix = flipped("left");
+  const revert = flipped("fixed");
+
+  const lines = [`Ответ на сводку тикета ${data.ticket.number} "${data.ticket.title}".`];
+  if (fix.length) lines.push("", "Поправить, хотя ты оставил:", ...fix);
+  if (revert.length) lines.push("", "Откатить:", ...revert);
+  if (data.findings.length) lines.push("", fix.length || revert.length ? "Остальные находки - как есть." : "Все находки - как есть.");
+  data.questions.forEach((question, index) => {
+    const pick = draft.pick[index];
+    const own = (draft.own[index] ?? "").trim();
+    lines.push("", `Вопрос ${question.id}: ${question.text}`);
+    if (question.options && Number.isInteger(pick) && pick < question.options.length) {
+      lines.push(`Ответ: ${LETTERS[pick]}) ${question.options[pick]}${pick === question.proposal ? " (как предложил агент)" : ""}`);
+      if (own) lines.push(`Дополнение: ${own}`);
+    } else lines.push(`Ответ: ${own}`);
+  });
+  const noteLines = [];
+  if (isObject(draft.notes)) {
+    const seen = new Set();
+    for (const layer of data.map?.layers ?? []) {
+      for (const node of layer.nodes) {
+        seen.add(node.id);
+        const text = Object.hasOwn(draft.notes, node.id) ? draft.notes[node.id] : "";
+        if (isText(text)) noteLines.push(`- ${node.label} (${node.id}): ${text.trim()}`);
+      }
+    }
+    for (const [id, text] of Object.entries(draft.notes)) {
+      if (!seen.has(id) && isText(text)) noteLines.push(`- ${id}: ${text.trim()}`);
+    }
+  }
+  if (noteLines.length) lines.push("", "Заметки по карте:", ...noteLines);
+  if (data.commit) {
+    lines.push("", draft.commit ? "Коммит: закоммить." : "Коммит: пока не коммитить.");
+    if (draft.commit && msgEdited(data, draft)) lines.push("Сообщение коммита:", draft.msg.trim());
+  }
+  return lines.join("\n");
+}
+
+/** Вкладки Проверка, Находки, Ревью и опциональная Карта; шапка и подвал с коммитом стоят, середина прокручивается.
+ *  Решения лежат в черновике - карточку можно закрыть и открыть на том же месте. Фокус страница берёт только
+ *  после действия рукой: открылась она сама, пока человек печатал агенту, и перехватывать его ввод ей нельзя. */
+function boot() {
+  const app = document.getElementById("app");
+  const source = document.getElementById("summary-data").textContent;
+  const parsed = parseSummary(source);
+  if (parsed.errors) return showBroken(app, parsed.errors);
+
+  const data = parsed.data;
+  const isExplain = data.mode === "explain";
+  const total = counts(data);
+  const key = draftKey(location.pathname, source);
+  const standalone = window.parent === window;
+  let draft = emptyDraft();
+  try {
+    draft = readDraft(localStorage.getItem(key));
+  } catch {}
+  draft.step = Math.min(draft.step, Math.max(0, data.questions.length - 1));
+  const save = () => {
+    try {
+      localStorage.setItem(key, JSON.stringify(draft));
+    } catch {}
+  };
+
+  let tab = initialTab(data);
+  let lastTab = null;
+  let editing = false;
+  let waiting = null;
+  let error = "";
+  const allNodes = data.map ? data.map.layers.flatMap((layer) => layer.nodes) : [];
+  const findNode = (id) => allNodes.find((node) => node.id === id) || null;
+  let mapSub = data.map ? "arch" : "flow";
+  let flowIdx = 0;
+  let selectedNodeId = allNodes.find((node) => node.status === "new" || node.status === "changed")?.id ?? allNodes[0]?.id ?? null;
+  let selectedStepId = data.flows?.[0]?.start ?? null;
+  let showTrust = false;
+  let onlyChanged = false;
+  const hiddenStatuses = new Set();
+  const reviewedNodes = new Set();
+  let ro = null;
+  // Узлы текущей отрисовки, которые refresh правит без перерисовки.
+  let ui = {};
+
+  document.title = isExplain ? `${data.title}: карта` : `Тикет ${data.ticket.number}: сводка`;
+
+  const tierView = (tier) =>
+    tier ? el("span", { class: `tier t-${tier}`, "aria-label": `тяжесть: ${tier}` }, el("span", { class: "bars" }, el("i", {}), el("i", {}), el("i", {})), tier) : null;
+  const toggle = (on, label, flip) =>
+    el("button", { type: "button", class: `toggle${on ? " on" : ""}`, role: "switch", "aria-checked": String(on), disabled: draft.sent, onclick: flip }, el("span", { class: "sw" }), label);
+
+  const header = (fx) => {
+    const tabs = el("div", { class: "tabs", role: "tablist" });
+    const tally = {
+      check: `${total.pass}/${data.checks.length}`,
+      findings: String(data.findings.length),
+      review: "",
+      map: allNodes.length ? `${allNodes.length} узлов` : `${data.flows?.length ?? 0} потоков`,
+    };
+    for (const [name, label] of tabsFor(data)) {
+      const small = el("small", { class: name === "review" && fx.bump ? "bump" : "" }, tally[name]);
+      if (name === "review") ui.count = small;
+      const button = el("button", { type: "button", class: `tab${tab === name ? " on" : ""}`, role: "tab", "aria-selected": String(tab === name), "data-tab": name, onclick: () => show(name) }, label, small);
+      tabs.append(button);
+    }
+    ui.ind = el("span", { class: "ind" });
+    ui.tabs = tabs;
+    tabs.append(ui.ind);
+    const crumbs = el("div", { class: "crumbs" }, el("b", {}, data.project));
+    if (isExplain) crumbs.append(el("span", { class: "dot" }), el("span", { class: "mode-pill" }, "explain map · только чтение"));
+    else if (data.scratch) crumbs.append(el("span", { class: "dot" }), "скретч", el("span", { class: "sc" }, data.scratch));
+    const ttl = isExplain
+      ? el("h1", { class: "ttl" }, data.title)
+      : el("h1", { class: "ttl" }, el("span", { class: "num" }, `#${data.ticket.number}`), data.ticket.title);
+    return el("header", { class: "top" }, crumbs, ttl, tabs);
+  };
+
+  const checkTab = () => {
+    if (!data.checks.length) return [el("p", { class: "empty" }, "Агент не перечислил проверок."), data.note ? el("p", { class: "note" }, data.note) : null];
+    const share = (count) => `width:${(count / data.checks.length) * 100}%`;
+    return [
+      el(
+        "div",
+        { class: "meter", role: "img", "aria-label": `PASS ${total.pass}, не сделано ${total.skip}, FAIL ${total.fail}` },
+        el("i", { class: "pass", style: share(total.pass) }),
+        el("i", { class: "skip", style: share(total.skip) }),
+        el("i", { class: "fail", style: share(total.fail) }),
+      ),
+      el(
+        "ul",
+        { class: "checks" },
+        ...data.checks.map((check, index) =>
+          el(
+            "li",
+            {
+              class: check.verdict,
+              style: `--n:${index}`,
+              tabindex: "0",
+              "aria-expanded": "false",
+              onclick: (event) => expand(event.currentTarget),
+              onkeydown: (event) => event.key === "Enter" && expand(event.currentTarget),
+            },
+            el("span", {}, el("span", { class: "v" }, VERDICTS[check.verdict])),
+            el("div", { class: "line" }, el("span", { class: "what" }, check.what), el("span", { class: "ev" }, check.evidence)),
+          ),
+        ),
+      ),
+      data.note ? el("p", { class: "note" }, data.note) : null,
+    ];
+  };
+
+  const findingsTab = () => {
+    if (!data.findings.length) return [el("p", { class: "empty" }, "Находок нет.")];
+    return data.findings.map((finding, index) => {
+      const fixed = finding.outcome === "fixed";
+      const flipped = draft.flip.includes(index);
+      return el(
+        "article",
+        { class: `find${flipped ? " flipped" : ""}` },
+        el(
+          "div",
+          { class: "fh" },
+          el("span", { class: "id" }, finding.id),
+          tierView(finding.tier),
+          el("span", { class: `tag ${finding.outcome}` }, fixed ? "исправлено" : "оставлено"),
+          finding.file ? el("span", { class: "where" }, finding.line ? `${finding.file}:${finding.line}` : finding.file) : null,
+        ),
+        el("p", {}, finding.text),
+        fixed && finding.diff ? diff(finding.diff) : null,
+        fixed ? null : el("p", { class: "why" }, finding.reason),
+        toggle(flipped, fixed ? "откатить" : "поправить", () => {
+          draft.flip = flipped ? draft.flip.filter((other) => other !== index) : [...draft.flip, index];
+          save();
+          render({ enter: false });
+        }),
+      );
+    });
+  };
+
+  const reviewTab = (fx) => {
+    if (!data.questions.length) return [el("p", { class: "empty" }, "Вопросов нет.")];
+    const index = draft.step;
+    const question = data.questions[index];
+    ui.segs = quizSteps(data).map((_, at) =>
+      el("button", { type: "button", class: `seg${at === index ? " cur" : ""}`, "aria-label": `Вопрос ${data.questions[at].id}`, onclick: () => step(at) }),
+    );
+    const own = el("textarea", {
+      class: "own",
+      rows: "3",
+      placeholder: question.options ? "Свой ответ или дополнение" : "Твой ответ",
+      "aria-label": `Ответ на вопрос ${question.id}`,
+      disabled: draft.sent,
+      oninput: () => {
+        const was = answered(draft, index);
+        draft.own[index] = own.value;
+        error = "";
+        save();
+        refresh();
+        if (!was && answered(draft, index)) flash();
+      },
+    });
+    own.value = draft.own[index] ?? "";
+    const options = question.options
+      ? el(
+          "div",
+          { class: "opts", role: "radiogroup", "aria-label": `Варианты ответа на ${question.id}` },
+          ...question.options.map((option, at) => {
+            const selected = draft.pick[index] === at;
+            const proposed = question.proposal === at;
+            return el(
+              "button",
+              {
+                type: "button",
+                class: `opt${selected ? " sel" : ""}${proposed ? " recd" : ""}${fx.opt === at ? " just" : ""}`,
+                role: "radio",
+                "aria-checked": String(selected),
+                disabled: draft.sent,
+                onpointerdown: ripple,
+                onclick: () => pick(at),
+              },
+              el("span", { class: "key" }, LETTERS[at]),
+              el("span", {}, option),
+              proposed ? el("span", { class: "rec" }, "предлагает агент") : el("span", {}),
+            );
+          }),
+        )
+      : null;
+    ui.q = el(
+      "div",
+      { class: `q${answered(draft, index) ? " done" : ""}${fx.just ? " just" : ""}` },
+      el("h2", { class: "qt" }, el("span", { class: "id" }, question.id), question.text),
+      !question.options && question.proposal ? el("p", { class: "proposal" }, el("b", {}, "предлагает агент"), question.proposal) : null,
+      options,
+      own,
+    );
+    ui.tally = el("span", { class: "status" });
+    return [
+      el("div", { class: "prog" }, ...ui.segs),
+      el("div", { class: "sec" }, `вопрос ${index + 1} из ${data.questions.length}`, tierView(question.tier)),
+      ui.q,
+      el(
+        "div",
+        { class: "nav" },
+        el("button", { type: "button", class: "ghost", disabled: index === 0, onclick: () => step(index - 1) }, "назад"),
+        ui.tally,
+        el("button", { type: "button", class: "ghost", disabled: index === data.questions.length - 1, onclick: () => step(index + 1) }, "дальше"),
+      ),
+    ];
+  };
+
+  const trustDrawer = (verified, omitted, gaps) => {
+    const rows = [];
+    if (verified) {
+      const src = isExplain ? "по файлам" : "по файлам и git";
+      rows.push(el("div", { class: "trust-row" }, el("b", {}, "проверено"), el("span", { class: "ok" }, `${verified.checked} ${src}${verified.notCheckable ? `, ${verified.notCheckable} без файла` : ""}`)));
+    }
+    if (omitted.length) rows.push(el("div", { class: "trust-row" }, el("b", {}, "not on map"), el("span", {}, omitted.join(" · "))));
+    if (gaps.length) rows.push(el("div", { class: "trust-row" }, el("b", {}, "gaps"), el("span", { class: "gap" }, gaps.join(" · "))));
+    return el("div", { class: "trust-drawer" }, ...rows);
+  };
+
+  const mapTab = () => {
+    const verified = data.map?.verified;
+    const gaps = data.map?.gaps ?? [];
+    const omitted = data.map?.omitted ?? [];
+    const hasTrust = Boolean(verified || omitted.length || gaps.length);
+    const trustLabel = verified
+      ? isExplain
+        ? `✓ ${verified.checked} проверено`
+        : `✓ ${verified.checked} узлов${verified.filesTotal !== undefined && verified.filesMapped !== undefined ? ` · ${verified.filesMapped}/${verified.filesTotal} файлов` : ""}`
+      : `сверка · ${gaps.length} gaps`;
+    const flows = data.flows ?? [];
+    const subBtn = (key, label, count, dir) =>
+      el("button", { type: "button", class: `subtab${mapSub === key ? " on" : ""}`, onclick: () => { mapSub = key; render({ dir }); } }, label, el("small", {}, String(count)));
+
+    const toolbar = el(
+      "div",
+      { class: "map-toolbar" },
+      el("div", { class: "subtabs" }, subBtn("arch", "Архитектура", allNodes.length, "L"), subBtn("flow", "Потоки", flows.length, "R")),
+      hasTrust
+        ? el("button", { type: "button", class: `trust-btn${gaps.length ? " warn" : ""}`, "aria-expanded": String(showTrust), onclick: () => { showTrust = !showTrust; render({ enter: false }); } }, trustLabel, gaps.length && verified ? ` · ${gaps.length} gaps` : "")
+        : null,
+    );
+    const out = [toolbar];
+    if (hasTrust && showTrust) out.push(trustDrawer(verified, omitted, gaps));
+    const body = out.concat(mapSub === "arch" ? archView() : flowView(flows));
+    if (isExplain && data.notes?.length) {
+      body.push(
+        el(
+          "div",
+          { class: "explain-notes" },
+          el("div", { class: "sec" }, "Что важно знать о модуле"),
+          ...data.notes.map((n) => el("div", { class: "ex-note" }, el("b", {}, `${n.title}: `), n.text)),
+        ),
+      );
+    }
+    return body;
+  };
+
+  const buildChipsBar = () => {
+    const countsByStatus = {};
+    allNodes.forEach((node) => { countsByStatus[node.status] = (countsByStatus[node.status] || 0) + 1; });
+    const chips = Object.entries(countsByStatus).map(([st, cnt]) => {
+      const meta = STATUS_META[st] || { label: st, cls: "context" };
+      const off = hiddenStatuses.has(st);
+      return el("button", { type: "button", class: `chip c-${meta.cls}${off ? " off" : ""}`, onclick: () => { if (off) hiddenStatuses.delete(st); else hiddenStatuses.add(st); render({ enter: false }); } }, el("i", {}), `${meta.label} (${cnt})`);
+    });
+    if (!isExplain) {
+      chips.push(el("button", { type: "button", class: `chip${onlyChanged ? " active" : ""}`, onclick: () => { onlyChanged = !onlyChanged; render({ enter: false }); } }, "Δ только правки"));
+    }
+    const revCount = allNodes.filter((node) => reviewedNodes.has(node.id)).length;
+    const nextUnreviewed = () => {
+      const target = allNodes.find((node) => !reviewedNodes.has(node.id)) || allNodes[0];
+      if (target) { selectedNodeId = target.id; render({ enter: false }); }
+    };
+    return el(
+      "div",
+      { class: "chips-bar" },
+      el("div", { class: "chips" }, ...chips),
+      el("div", { class: "rev-prog" }, el("span", {}, `${revCount}/${allNodes.length}`), el("button", { type: "button", class: "next-btn", onclick: nextUnreviewed }, "следующий →")),
+    );
+  };
+
+  const renderNodeCard = (node, index, neighbors) => {
+    const isSel = node.id === selectedNodeId;
+    const isNb = neighbors.has(node.id);
+    const filterDim = hiddenStatuses.has(node.status) || (onlyChanged && (node.status === "context" || node.status === "outside"));
+    const focusDim = Boolean(selectedNodeId && !isSel && !isNb);
+    const stMeta = STATUS_META[node.status] || { label: node.status, cls: "context" };
+    const isRev = reviewedNodes.has(node.id);
+    const hasNote = Object.hasOwn(draft.notes, node.id) && isText(draft.notes[node.id]);
+    return el(
+      "button",
+      {
+        type: "button",
+        "data-node-id": node.id,
+        style: `--ni:${index}`,
+        class: `node-card st-${stMeta.cls}${isSel ? " sel" : isNb ? " nb" : ""}${filterDim || focusDim ? " dim" : ""}${isRev ? " reviewed" : ""}`,
+        onclick: () => { selectedNodeId = selectedNodeId === node.id ? null : node.id; render({ enter: false }); },
+      },
+      el("div", { class: "node-top" }, el("span", { class: "node-kind" }, KIND_ICON[node.kind] || "□", " ", node.kind), el("span", { class: `node-badge b-${stMeta.cls}` }, stMeta.label)),
+      el("div", { class: "node-title" }, node.label),
+      el("div", { class: "node-meta" }, el("span", {}, node.path ? baseName(node.path) : "без файла"), el("span", {}, hasNote ? el("span", { class: "note-dot", title: "Есть заметка" }, "✎ ") : null, isRev ? el("span", { class: "rev-dot", title: "Просмотрено" }, "✓") : null)),
+    );
+  };
+
+  const archView = () => {
+    if (!data.map) return [el("p", { class: "empty" }, "Карты слоёв для этой задачи нет.")];
+    const neighbors = new Set();
+    if (selectedNodeId) {
+      data.map.edges.forEach((edge) => {
+        if (edge.from === selectedNodeId) neighbors.add(edge.to);
+        if (edge.to === selectedNodeId) neighbors.add(edge.from);
+      });
+    }
+    let nodeIdx = 0;
+    const layerEls = data.map.layers.map((layer) =>
+      el("section", { class: "layer" }, el("div", { class: "layer-head" }, el("span", {}, layer.name), el("span", {}, String(layer.nodes.length))), el("div", { class: "layer-grid" }, ...layer.nodes.map((node) => renderNodeCard(node, nodeIdx++, neighbors)))),
+    );
+    const svg = svgEl("svg", { class: "edges-svg" });
+    ui.svg = svg;
+    const stage = el("div", { class: "graph-stage" }, svg, el("div", { class: "layers" }, ...layerEls));
+    ui.stage = stage;
+    const selNode = selectedNodeId ? findNode(selectedNodeId) : null;
+    return [buildChipsBar(), stage, selNode ? nodeInspector(selNode) : null].filter(Boolean);
+  };
+
+  const edgeGeometry = (a, b) => {
+    if (Math.abs(a.cy - b.cy) < 28) {
+      const x1 = a.cx + (b.cx > a.cx ? 18 : -18);
+      const endX = b.cx + (b.cx > a.cx ? -18 : 18);
+      const ty = Math.min(a.y, b.y) - 18;
+      const tx = (x1 + endX) / 2;
+      return { d: `M ${x1} ${a.y} Q ${tx} ${ty} ${endX} ${b.y}`, lx: tx, ly: ty + 4, tx, ty, endX, endY: b.y };
+    }
+    const down = b.cy > a.cy;
+    const y1 = down ? a.y + a.h : a.y;
+    const endY = down ? b.y : b.y + b.h;
+    const dy = Math.max(24, Math.abs(endY - y1) * 0.55);
+    const ty = down ? endY - dy : endY + dy;
+    return { d: `M ${a.cx} ${y1} C ${a.cx} ${down ? y1 + dy : y1 - dy}, ${b.cx} ${ty}, ${b.cx} ${endY}`, lx: (a.cx + b.cx) / 2, ly: (y1 + endY) / 2, tx: b.cx, ty, endX: b.cx, endY };
+  };
+
+  function drawEdges() {
+    const stage = ui.stage;
+    const svg = ui.svg;
+    if (!stage || !svg || !data.map) return;
+    svg.replaceChildren();
+    const sRect = stage.getBoundingClientRect();
+    if (!sRect.width || !sRect.height) return;
+    const box = (id) => {
+      const nodeEl = stage.querySelector(`[data-node-id="${CSS.escape(id)}"]`);
+      if (!nodeEl) return null;
+      const r = nodeEl.getBoundingClientRect();
+      return { x: r.left - sRect.left, y: r.top - sRect.top, w: r.width, h: r.height, cx: r.left - sRect.left + r.width / 2, cy: r.top - sRect.top + r.height / 2 };
+    };
+    data.map.edges.forEach((edge, i) => {
+      const a = box(edge.from);
+      const b = box(edge.to);
+      if (!a || !b) return;
+      const isFrom = selectedNodeId === edge.from;
+      const isHi = isFrom || selectedNodeId === edge.to;
+      const tone = `${isHi ? " hi" : selectedNodeId ? " dim" : ""}${isFrom ? " hi-out" : ""}`;
+      const g = edgeGeometry(a, b);
+      svg.append(svgEl("path", { d: g.d, style: `animation-delay:${i * 45}ms`, class: `edge-path${tone}` }));
+      const ang = Math.atan2(g.endY - g.ty, g.endX - g.tx);
+      const p1 = `${g.endX - 7 * Math.cos(ang - 0.42)} ${g.endY - 7 * Math.sin(ang - 0.42)}`;
+      const p2 = `${g.endX - 7 * Math.cos(ang + 0.42)} ${g.endY - 7 * Math.sin(ang + 0.42)}`;
+      svg.append(svgEl("path", { d: `M ${p1} L ${g.endX} ${g.endY} L ${p2} Z`, class: `edge-arrow${tone}` }));
+      if (!edge.label) return;
+      const w = Math.max(36, edge.label.length * 6.5 + 12);
+      svg.append(svgEl("g", { class: `edge-grp${isHi ? " show" : ""}` }, svgEl("rect", { x: g.lx - w / 2, y: g.ly - 9, width: w, height: 18, rx: 9, class: `edge-lbl-bg${isHi ? " hi" : ""}` }), svgEl("text", { x: g.lx, y: g.ly, class: "edge-lbl-txt" }, edge.label)));
+    });
+  }
+
+  const nodeRelations = (nodeId) => {
+    const uses = data.map.edges.filter((edge) => edge.from === nodeId);
+    const usedBy = data.map.edges.filter((edge) => edge.to === nodeId);
+    if (!uses.length && !usedBy.length) return null;
+    const jump = (targetId) => () => { selectedNodeId = targetId; render({ enter: false }); };
+    return el(
+      "div",
+      { class: "insp-sub" },
+      el("div", { class: "insp-lbl" }, "Связи"),
+      el(
+        "div",
+        { class: "rel-list" },
+        ...usedBy.map((edge) => el("button", { type: "button", class: "rel-pill", onclick: jump(edge.from) }, el("b", {}, "←"), `${findNode(edge.from)?.label || edge.from}${edge.label ? ` (${edge.label})` : ""}`)),
+        ...uses.map((edge) => el("button", { type: "button", class: "rel-pill", onclick: jump(edge.to) }, el("b", {}, "→"), `${edge.label ? `${edge.label}: ` : ""}${findNode(edge.to)?.label || edge.to}`)),
+      ),
+    );
+  };
+
+  const nodeFlowsSection = (nodeId) => {
+    const linked = (data.flows ?? []).filter((flow) => Object.values(flow.steps).some((step) => step.box === nodeId));
+    if (!linked.length) return null;
+    return el(
+      "div",
+      { class: "insp-sub" },
+      el("div", { class: "insp-lbl" }, "Потоки через этот узел"),
+      el(
+        "div",
+        { class: "rel-list" },
+        ...linked.map((flow) =>
+          el("button", { type: "button", class: "rel-pill", onclick: () => { flowIdx = (data.flows ?? []).indexOf(flow); selectedStepId = Object.values(flow.steps).find((s) => s.box === nodeId)?.id || flow.start; mapSub = "flow"; render({ dir: "R" }); } }, el("b", {}, "↳"), flow.title),
+        ),
+      ),
+    );
+  };
+
+  const nodeNoteRow = (node) => {
+    const noteInput = el("input", {
+      type: "text",
+      placeholder: "Заметка по узлу (уйдёт агенту вместе со сводкой)...",
+      "aria-label": `Заметка по узлу ${node.label}`,
+      disabled: draft.sent,
+      oninput: () => { if (noteInput.value) draft.notes[node.id] = noteInput.value; else delete draft.notes[node.id]; save(); refresh(); },
+      onkeydown: (event) => { if (event.key === "Enter") { event.preventDefault(); render({ enter: false }); } },
+    });
+    noteInput.value = Object.hasOwn(draft.notes, node.id) ? draft.notes[node.id] : "";
+    return el("div", { class: "insp-note-row" }, noteInput, el("button", { type: "button", class: "icon-btn", disabled: draft.sent, onclick: () => render({ enter: false }) }, "Сохранить"));
+  };
+
+  const nodeInspector = (node) => {
+    const stMeta = STATUS_META[node.status] || { label: node.status, cls: "context" };
+    const isRev = reviewedNodes.has(node.id);
+    const fields = node.fields?.length
+      ? el("div", { class: "insp-sub" }, el("div", { class: "insp-lbl" }, "Поля и изменения"), el("div", { class: "fields-list" }, ...node.fields.map((f) => el("span", { class: `field-pill${f.change ? ` f-${f.change}` : ""}` }, f.change === "added" ? "+" : f.change === "modified" ? "~" : f.change === "removed" ? "-" : "·", " ", f.name))))
+      : null;
+    const head = el(
+      "div",
+      { class: "insp-head" },
+      el("div", {}, el("h3", { class: "insp-title" }, el("span", { class: `node-badge b-${stMeta.cls}` }, stMeta.label), node.label), node.path ? el("div", { class: "insp-path" }, node.path) : null),
+      el(
+        "div",
+        { class: "insp-actions" },
+        el("button", { type: "button", class: `icon-btn${isRev ? " ok" : ""}`, onclick: () => { if (isRev) reviewedNodes.delete(node.id); else reviewedNodes.add(node.id); render({ enter: false }); } }, isRev ? "✓ Просмотрено" : "Отметить"),
+        el("button", { type: "button", class: "icon-btn", "aria-label": "Закрыть инспектор", onclick: () => { selectedNodeId = null; render({ enter: false }); } }, "✕"),
+      ),
+    );
+    return el("aside", { class: "inspector", "aria-label": `Детали узла ${node.label}` }, head, el("p", { class: "insp-sum" }, node.summary), fields, nodeRelations(node.id), nodeFlowsSection(node.id), node.snippet ? codeSnippet(node.snippet) : null, node.diff && !isExplain ? diff(node.diff) : null, !isExplain ? nodeNoteRow(node) : null);
+  };
+
+  const renderFlowChain = (flow, startId, seen, order) => {
+    const out = [];
+    for (let cur = startId; cur;) {
+      const item = flow.steps[cur];
+      if (!item) break;
+      if (seen.has(cur)) {
+        out.push(el("button", { type: "button", class: "shared-pill", onclick: () => { selectedStepId = cur; render({ enter: false }); } }, `⤷ ${item.label}`));
+        break;
+      }
+      seen.add(cur);
+      const isDec = item.kind === "decision";
+      out.push(
+        el(
+          "button",
+          { type: "button", style: `--si:${order.n++}`, class: `step-card st-${item.status || "existing"}${isDec ? " is-dec" : ""}${selectedStepId === item.id ? " on" : ""}`, onclick: () => { selectedStepId = item.id; render({ enter: false }); } },
+          el("span", { class: "step-left" }, el("span", { class: "step-icon" }, el("span", {}, isDec ? "◇" : item.status === "new" ? "+" : item.status === "changed" ? "~" : "•")), el("span", { class: "step-lbl" }, item.label)),
+          item.path ? el("span", { class: "step-src" }, baseName(item.path)) : null,
+        ),
+      );
+      if (item.branches?.length) {
+        out.push(el("div", { class: "branches" }, ...item.branches.map((br) => el("div", { class: "branch" }, el("span", { class: `branch-tag${br.tone ? ` ${br.tone}` : ""}` }, br.label), ...renderFlowChain(flow, br.next, seen, order)))));
+        break;
+      }
+      if (!item.next) break;
+      out.push(el("div", { class: "flow-conn" }));
+      cur = item.next;
+    }
+    return out;
+  };
+
+  const flowView = (flows) => {
+    const flow = flows[flowIdx] || flows[0];
+    if (!flow) return [el("p", { class: "empty" }, "Потоков для этой задачи нет.")];
+    const pills = el("div", { class: "flow-pills" }, ...flows.map((item, i) => el("button", { type: "button", class: `flow-pill${i === flowIdx ? " on" : ""}`, onclick: () => { flowIdx = i; selectedStepId = item.start; render({ enter: false }); } }, item.title)));
+    const canvas = el("div", { class: "flow-canvas" }, el("div", { class: "flow-tree" }, ...renderFlowChain(flow, flow.start, new Set(), { n: 0 })));
+    const selStep = selectedStepId ? flow.steps[selectedStepId] : null;
+    if (!selStep) return [pills, canvas];
+    const boxNode = selStep.box ? findNode(selStep.box) : null;
+    const insp = el(
+      "aside",
+      { class: "inspector" },
+      el(
+        "div",
+        { class: "insp-head" },
+        el("div", {}, el("h3", { class: "insp-title" }, selStep.label), selStep.path ? el("div", { class: "insp-path" }, selStep.path) : null),
+        boxNode ? el("button", { type: "button", class: "icon-btn", onclick: () => { selectedNodeId = boxNode.id; mapSub = "arch"; render({ dir: "L" }); } }, `Узел: ${boxNode.label} →`) : null,
+      ),
+      selStep.snippet ? codeSnippet(selStep.snippet) : el("p", { class: "insp-sum" }, "Шаг подтверждён на ветке без отдельного фрагмента."),
+    );
+    return [pills, canvas, insp];
+  };
+
+  const footer = (fx) => {
+    const parts = [];
+    if (data.commit) {
+      if (editing) {
+        ui.area = el("textarea", {
+          "aria-label": "Сообщение коммита",
+          oninput: () => {
+            draft.msg = ui.area.value;
+            save();
+            refresh();
+          },
+        });
+        ui.area.value = draft.msg ?? data.commit.message;
+        const back = el("button", { type: "button", class: "ghost", onclick: () => ((draft.msg = null), save(), (editing = false), render({ enter: false })) }, "как было");
+        const done = el("button", { type: "button", class: "ghost", onclick: () => ((editing = false), render({ enter: false })) }, "готово");
+        parts.push(el("div", { class: "msgedit" }, ui.area, el("div", { class: "row" }, back, done)));
+      }
+      ui.msg = el("button", {
+        type: "button",
+        class: "msgbtn",
+        "aria-expanded": String(editing),
+        "aria-label": "Сообщение коммита: посмотреть и поправить",
+        disabled: draft.sent,
+        onclick: () => ((editing = !editing), render({ enter: false, focusMsg: editing })),
+      });
+      const commit = toggle(draft.commit, "закоммитить", () => ((draft.commit = !draft.commit), save(), render({ enter: false })));
+      parts.push(el("div", { class: "bar" }, el("span", { class: "lbl" }, "коммит"), ui.msg, commit));
+    }
+    ui.status = el("span", { class: "status", role: "status", "aria-live": "polite" });
+    ui.send = el("button", { type: "button", class: "primary", onclick: submit });
+    parts.push(el("div", { class: "bar send" }, ui.status, ui.send));
+    return el("footer", { class: "foot" }, ...parts);
+  };
+
+  // Перерисовка по клику (enter: false) сохраняет прокрутку середины и не повторяет вход списка.
+  function render(fx = {}) {
+    fx = { enter: true, dir: "", just: false, opt: null, bump: false, focusMsg: false, ...fx };
+    if (ro) { ro.disconnect(); ro = null; }
+    const keep = ui.view?.scrollTop ?? 0;
+    ui = {};
+    const parts = tab === "check" ? checkTab() : tab === "findings" ? findingsTab() : tab === "review" ? reviewTab(fx) : mapTab();
+    const view = el("div", { class: `view${fx.enter ? "" : " still"}${fx.dir ? ` ${fx.dir}` : ""}`, role: "tabpanel" }, ...parts);
+    [...view.children].forEach((child, index) => child.style.setProperty("--i", index));
+    app.replaceChildren(...[header(fx), view, !isExplain ? footer(fx) : null].filter(Boolean));
+    ui.view = view;
+    // refresh до прокрутки: пустой подвал ниже готового, и середина обрезала бы прокрутку по своей высоте.
+    refresh();
+    if (!fx.enter) view.scrollTop = keep;
+    if (fx.focusMsg) ui.area?.focus();
+    slide();
+    if (tab === "map" && mapSub === "arch" && data.map) {
+      requestAnimationFrame(() => drawEdges());
+      if (ui.stage && typeof ResizeObserver !== "undefined") {
+        ro = new ResizeObserver(() => drawEdges());
+        ro.observe(ui.stage);
+      }
+    }
+  }
+
+  // Полоска под вкладкой едет от прежней вкладки к новой.
+  function slide() {
+    const place = (name) => {
+      const button = ui.tabs.querySelector(`[data-tab="${name}"]`);
+      return button ? `left:${button.offsetLeft}px;width:${button.offsetWidth}px` : "width:0";
+    };
+    // Чтение offsetWidth фиксирует прежнее место без перехода, и следующая запись уже едет.
+    ui.ind.style.cssText = `${place(lastTab ?? tab)};transition:none`;
+    void ui.ind.offsetWidth;
+    ui.ind.style.cssText = place(tab);
+    lastTab = tab;
+  }
+
+  function refresh() {
+    const wait = pending(data, draft);
+    if (ui.count) ui.count.textContent = data.questions.length ? `${wait} из ${data.questions.length} ждут` : "0";
+    ui.segs?.forEach((seg, index) => seg.classList.toggle("ok", answered(draft, index)));
+    ui.q?.classList.toggle("done", answered(draft, draft.step));
+    if (ui.tally) ui.tally.textContent = `${data.questions.length - wait} из ${data.questions.length} отвечено`;
+    if (ui.msg) {
+      ui.msg.textContent = isText(draft.msg) ? draft.msg : data.commit.message;
+      ui.msg.classList.toggle("edited", msgEdited(data, draft));
+    }
+    const ready = !standalone && waiting === null && canSend(data, draft);
+    if (ui.send) {
+      ui.send.disabled = !ready;
+      ui.send.classList.toggle("ready", ready);
+      ui.send.textContent = draft.sent ? "Отправлено" : "Отправить агенту";
+    }
+    let text = "";
+    let tone = "";
+    const noteCount = Object.values(draft.notes).filter(isText).length;
+    if (draft.sent) [text, tone] = ["Отправлено агенту.", "done"];
+    else if (error) [text, tone] = [error, "error"];
+    else if (standalone) text = "Отправка работает только в карточке Hyperloom.";
+    else if (waiting !== null) text = "Отправляю...";
+    else if (wait) text = `Ждут ответа: ${plural(wait, "вопрос", "вопроса", "вопросов")}.`;
+    else if (noteCount) text = `Заметок по карте: ${noteCount}.`;
+    if (ui.status) {
+      ui.status.textContent = text;
+      ui.status.className = `status${tone ? ` status--${tone}` : ""}`;
+    }
+  }
+
+  // Вспышка вопроса, на который только что ответили.
+  function flash() {
+    ui.q.classList.remove("just");
+    void ui.q.offsetWidth;
+    ui.q.classList.add("just");
+  }
+
+  function show(name) {
+    if (name === tab) return;
+    const order = (value) => tabsFor(data).findIndex(([other]) => other === value);
+    const dir = order(name) > order(tab) ? "R" : "L";
+    tab = name;
+    render({ dir });
+  }
+
+  function step(to) {
+    if (to < 0 || to >= data.questions.length || to === draft.step) return;
+    const dir = to > draft.step ? "R" : "L";
+    draft.step = to;
+    save();
+    render({ dir });
+    ui.view.querySelector(".opt.sel, .opt, textarea")?.focus({ preventScroll: true });
+  }
+
+  // Повторный выбор того же варианта снимает выбор.
+  function pick(at) {
+    const index = draft.step;
+    const question = data.questions[index];
+    if (draft.sent || tab !== "review" || !question?.options || at >= question.options.length) return;
+    const was = answered(draft, index);
+    draft.pick[index] = draft.pick[index] === at ? null : at;
+    error = "";
+    save();
+    render({ enter: false, opt: at, just: !was && answered(draft, index), bump: true });
+    ui.view.querySelectorAll(".opt")[at]?.focus({ preventScroll: true });
+  }
+
+  function submit() {
+    if (isExplain || standalone || waiting !== null || !canSend(data, draft)) return;
+    error = "";
+    waiting = setTimeout(() => {
+      waiting = null;
+      error = "Не доставлено: карточка не ответила за 5 секунд.";
+      refresh();
+    }, DELIVERY_TIMEOUT_MS);
+    refresh();
+    window.parent.postMessage({ type: ANSWER, ticket: data.ticket.number, text: answerText(data, draft) }, "*");
+  }
+
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent || event.data?.type !== DELIVERED || waiting === null) return;
+    clearTimeout(waiting);
+    waiting = null;
+    if (event.data.ok === true) {
+      draft.sent = true;
+      editing = false;
+      save();
+      render({ enter: false });
+    } else {
+      const reason = typeof event.data.error === "string" && event.data.error ? event.data.error : "без объяснения";
+      error = `Не доставлено: ${reason}.`;
+      refresh();
+    }
+  });
+
+  // Клавиши на Ревью: буква или цифра варианта - выбор, из поля ответа Ctrl+Enter - следующий вопрос. Стрелки
+  // страница не трогает.
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && tab === "map" && mapSub === "arch" && selectedNodeId) {
+      selectedNodeId = null;
+      render({ enter: false });
+      return;
+    }
+    const target = event.target instanceof Element ? event.target : null;
+    if (tab !== "review") return;
+    if (target?.closest("textarea, input")) {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && target.closest(".q")) {
+        event.preventDefault();
+        step(draft.step + 1);
+      }
+      return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const letter = LETTERS.indexOf(event.key.toLowerCase());
+    const at = letter >= 0 ? letter : /^[1-9]$/.test(event.key) ? Number(event.key) - 1 : -1;
+    if (at >= 0) pick(at);
+  });
+
+  render();
+}
+
+function showBroken(app, errors) {
+  app.append(
+    el(
+      "div",
+      { class: "broken", role: "alert" },
+      el("h1", {}, "Сводка не открылась: данные с ошибкой"),
+      el("ul", {}, ...errors.map((error) => el("li", {}, error))),
+    ),
+  );
+}
+
+/** Русское число: 1 вопрос, 2 вопроса, 5 вопросов. */
+function plural(n, one, few, many) {
+  const tens = n % 100;
+  const ones = n % 10;
+  return `${n} ${tens >= 11 && tens <= 14 ? many : ones === 1 ? one : ones >= 2 && ones <= 4 ? few : many}`;
+}
+
+function diff(text) {
+  const tone = (line) => (line.startsWith("@@") ? "hunk" : line.startsWith("+") ? "add" : line.startsWith("-") ? "del" : "");
+  return el("pre", { class: "diff" }, ...text.split("\n").map((line) => el("span", { class: tone(line) }, line)));
+}
+
+function codeSnippet(snip) {
+  return el(
+    "div",
+    { class: "code-box" },
+    ...snip.lines.map((line, index) => {
+      const ln = snip.start + index;
+      return el("div", { class: `code-line${ln === snip.hit ? " hit" : ""}` }, el("span", { class: "code-ln" }, String(ln)), el("span", { class: "code-tx" }, line));
+    }),
+  );
+}
+
+function fillEl(node, attrs, children) {
+  for (const [name, value] of Object.entries(attrs)) {
+    if (typeof value === "function") node.addEventListener(name.slice(2), value);
+    else if (value === true) node.setAttribute(name, "");
+    else if (value !== false && value !== null && value !== undefined) node.setAttribute(name, String(value));
+  }
+  node.append(...children.filter((child) => child !== null && child !== undefined && child !== ""));
+  return node;
+}
+
+const svgEl = (tag, attrs, ...children) => fillEl(document.createElementNS("http://www.w3.org/2000/svg", tag), attrs, children);
+
+function expand(row) {
+  row.setAttribute("aria-expanded", String(row.getAttribute("aria-expanded") !== "true"));
+}
+
+// Волна от точки нажатия на варианте.
+function ripple(event) {
+  const button = event.currentTarget;
+  const box = button.getBoundingClientRect();
+  const size = Math.max(box.width, box.height);
+  const wave = el("span", { class: "ripple", style: `width:${size}px;height:${size}px;left:${event.clientX - box.left - size / 2}px;top:${event.clientY - box.top - size / 2}px` });
+  button.append(wave);
+  setTimeout(() => wave.remove(), 700);
+}
+
+/** Узел с атрибутами и детьми. Атрибут-функция on* - обработчик, false и null - нет атрибута. Текст ставится как
+ *  текст: данные пишет агент, разметкой они не станут. */
+const el = (tag, attrs, ...children) => fillEl(document.createElement(tag), attrs, children);
+
+if (typeof document !== "undefined") boot();
+</script>
+</body>
+</html>

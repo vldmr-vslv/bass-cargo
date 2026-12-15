@@ -62,7 +62,8 @@ test('Decap config.yml targets GitHub OAuth on same-origin Cloudflare Pages with
   const config = loadConfig();
 
   assert.equal(config.backend?.name, 'github');
-  assert.equal(config.backend?.repo, 'vldmr-vslv/bass-cargo');
+  // The owner/name is the one setting a customer changes on handover (docs/handover.md), so only its shape is fixed.
+  assert.match(config.backend?.repo ?? '', /^[\w.-]+\/[\w.-]+$/);
   assert.equal(config.backend?.branch, 'main');
   assert.equal(config.backend?.base_url, undefined, 'base_url must be injected at runtime, not hardcoded');
   assert.equal(config.backend?.auth_endpoint, 'api/auth');

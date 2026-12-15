@@ -27,5 +27,7 @@
 - `CONTEXT.md`: словарь терминов предметной области (`Prototype`, `Locale`, `FreightCalculator`, `BrandTokens`, `Brandbook`, `HandoverPackage`).
 - `AGENTS.md`: правила работы с репозиторием и ветками (`dev` / `main`).
 - `docs/design-system.md`: токены, UI-примитивы и правила верстки внутренних страниц (живая версия: `/brandbook`).
+- `docs/handover.md`: пошаговый переезд проекта на GitHub и Cloudflare Pages заказчика за 15 минут (OAuth App, домен, настройка `repo` в админке).
+- `docs/editor-guide.md`: руководство контент-менеджера по работе в `/admin` (4 **Locale**, ставки **FreightCalculator**, фото, `Publish`).
 - `_scratch/`: локальные спеки фич и задачи.
 - `_refs/`: локальная папка (в `.gitignore`, не попадает в GitHub): аудит Bedrock (`audit.md`, `audit.pdf`, `psi-*.png`), снимок исходного сайта (`bass-cargo.com.png`, `bass-cargo.com.json`), досье лида и референсные материалы клиента (`client-materials.md` + PDF-презентация).

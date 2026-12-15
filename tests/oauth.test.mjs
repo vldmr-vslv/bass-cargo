@@ -10,7 +10,7 @@ function extractCookieValue(setCookieHeader, name) {
 
 test('auth redirects to GitHub OAuth with client_id, redirect_uri, scope, and HttpOnly state cookie', async () => {
   const res = await authGet({
-    request: new Request('https://bass-cargo.pages.dev/api/auth?provider=github&scope=repo'),
+    request: new Request('https://cms.example.com/api/auth?provider=github&scope=repo'),
     env: { GITHUB_CLIENT_ID: 'client-123' },
   });
 
@@ -18,7 +18,7 @@ test('auth redirects to GitHub OAuth with client_id, redirect_uri, scope, and Ht
   const location = new URL(res.headers.get('location'));
   assert.equal(location.origin + location.pathname, 'https://github.com/login/oauth/authorize');
   assert.equal(location.searchParams.get('client_id'), 'client-123');
-  assert.equal(location.searchParams.get('redirect_uri'), 'https://bass-cargo.pages.dev/api/callback');
+  assert.equal(location.searchParams.get('redirect_uri'), 'https://cms.example.com/api/callback');
   assert.equal(location.searchParams.get('scope'), 'repo');
 
   const state = location.searchParams.get('state');
@@ -32,7 +32,7 @@ test('auth redirects to GitHub OAuth with client_id, redirect_uri, scope, and Ht
 
 test('auth returns 500 when GITHUB_CLIENT_ID is missing', async () => {
   const res = await authGet({
-    request: new Request('https://bass-cargo.pages.dev/api/auth'),
+    request: new Request('https://cms.example.com/api/auth'),
     env: {},
   });
 
@@ -53,7 +53,7 @@ test('callback exchanges code for token via fetch adapter and renders Decap post
 
   const res = await handleCallback(
     {
-      request: new Request('https://bass-cargo.pages.dev/api/callback?code=code-xyz&state=st-1', {
+      request: new Request('https://cms.example.com/api/callback?code=code-xyz&state=st-1', {
         headers: { cookie: 'decap_oauth_state=st-1' },
       }),
       env: { GITHUB_CLIENT_ID: 'client-123', GITHUB_CLIENT_SECRET: 'secret-456' },
@@ -74,7 +74,7 @@ test('callback exchanges code for token via fetch adapter and renders Decap post
     client_id: 'client-123',
     client_secret: 'secret-456',
     code: 'code-xyz',
-    redirect_uri: 'https://bass-cargo.pages.dev/api/callback',
+    redirect_uri: 'https://cms.example.com/api/callback',
   });
 
   const html = await res.text();
@@ -88,7 +88,7 @@ test('callback exchanges code for token via fetch adapter and renders Decap post
 test('callback handles missing env, missing code, invalid state, and GitHub failures safely', async () => {
   const unconfigured = await handleCallback(
     {
-      request: new Request('https://bass-cargo.pages.dev/api/callback?code=c&state=s', {
+      request: new Request('https://cms.example.com/api/callback?code=c&state=s', {
         headers: { cookie: 'decap_oauth_state=s' },
       }),
       env: { GITHUB_CLIENT_ID: 'client-123' },
@@ -102,7 +102,7 @@ test('callback handles missing env, missing code, invalid state, and GitHub fail
 
   const missingCode = await handleCallback(
     {
-      request: new Request('https://bass-cargo.pages.dev/api/callback?state=s', {
+      request: new Request('https://cms.example.com/api/callback?state=s', {
         headers: { cookie: 'decap_oauth_state=s' },
       }),
       env,
@@ -113,7 +113,7 @@ test('callback handles missing env, missing code, invalid state, and GitHub fail
 
   const badState = await handleCallback(
     {
-      request: new Request('https://bass-cargo.pages.dev/api/callback?code=c&state=wrong', {
+      request: new Request('https://cms.example.com/api/callback?code=c&state=wrong', {
         headers: { cookie: 'decap_oauth_state=expected' },
       }),
       env,
@@ -124,7 +124,7 @@ test('callback handles missing env, missing code, invalid state, and GitHub fail
 
   const denied = await handleCallback(
     {
-      request: new Request('https://bass-cargo.pages.dev/api/callback?error=access_denied&error_description=User%20canceled'),
+      request: new Request('https://cms.example.com/api/callback?error=access_denied&error_description=User%20canceled'),
       env,
     },
     async () => assert.fail('fetch must not run on OAuth error query')
@@ -134,7 +134,7 @@ test('callback handles missing env, missing code, invalid state, and GitHub fail
 
   const githubError = await handleCallback(
     {
-      request: new Request('https://bass-cargo.pages.dev/api/callback?code=c&state=s', {
+      request: new Request('https://cms.example.com/api/callback?code=c&state=s', {
         headers: { cookie: 'decap_oauth_state=s' },
       }),
       env,
@@ -152,7 +152,7 @@ test('callback handles missing env, missing code, invalid state, and GitHub fail
 
   const networkDown = await handleCallback(
     {
-      request: new Request('https://bass-cargo.pages.dev/api/callback?code=c&state=s', {
+      request: new Request('https://cms.example.com/api/callback?code=c&state=s', {
         headers: { cookie: 'decap_oauth_state=s' },
       }),
       env,
