@@ -117,6 +117,11 @@ body,
     var(--bc-bg) !important;
 }
 
+html[data-theme='dark'] [class*='StyledAuthenticationPage'] path[fill='#000'],
+html[data-theme='dark'] [class*='StyledAuthenticationPage'] path[fill='#000000'] {
+  fill: var(--bc-text) !important;
+}
+
 [class*='LoginButton'] {
   background: linear-gradient(135deg, #283566, #3b5099) !important;
   color: #ffffff !important;
@@ -370,6 +375,7 @@ html [class*='EditorToggle']:focus {
 
 /* Section spacing and clean Bass Cargo cards */
 [class*='ControlContainer'] {
+  position: relative !important;
   color: var(--bc-text) !important;
   margin-top: 14px !important;
 }
@@ -393,30 +399,74 @@ html [class*='EditorToggle']:focus {
   background-color: var(--bc-bg) !important;
 }
 
-/* Hide redundant top label tab when an object/list section is collapsed (title is already in TopBar) */
+/* Collapsed object/list: hide top label tab because TopBar already shows title */
 [class*='ControlContainer']:has(> div > [class*='TopBarContainer'] [data-testid='expand-button'][aria-label='Expand']) > [class*='ControlTopbar'] {
   display: none !important;
 }
 
-/* Anonymous widget wrapper inside object/list controls */
-[class*='ControlContainer'] > [class*='ControlTopbar'] + div:has([class*='TopBarContainer']) {
+/* Expanded object/list: keep title aligned inside the TopBar next to the chevron without jumping */
+[class*='ControlContainer']:has(> div > [class*='TopBarContainer'] [data-testid='expand-button'][aria-label='Collapse']) > [class*='ControlTopbar'] {
+  position: absolute !important;
+  top: 10px !important;
+  left: 48px !important;
+  right: 140px !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+}
+
+[class*='ControlContainer']:has(> div > [class*='TopBarContainer'] [data-testid='expand-button'][aria-label='Collapse']) > [class*='ControlTopbar'] > [class*='FieldLabel'] {
+  background: transparent !important;
+  color: var(--bc-text) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  padding: 3px 0 !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+[class*='ControlContainer']:has(> div > [class*='TopBarContainer'] [data-testid='expand-button'][aria-label='Collapse']) > [class*='ControlTopbar'] > [class*='FieldLabel']::after {
+  display: none !important;
+}
+
+/* Unified card container for both collapsed and expanded states (same width, no jump) */
+[class*='ControlContainer'] > [class*='ControlTopbar'] + div:has(> [class*='TopBarContainer']) {
   background-color: var(--bc-surface) !important;
   color: var(--bc-text) !important;
   border: 1px solid var(--bc-border) !important;
   border-radius: var(--bc-radius-lg) !important;
-  padding: 12px 16px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
   box-shadow: var(--bc-shadow) !important;
 }
 
-/* When collapsed, make the section a single crisp card without nested double border */
-[class*='ControlContainer'] > [class*='ControlTopbar'] + div:has(> [class*='TopBarContainer'] [data-testid='expand-button'][aria-label='Expand']) {
-  padding: 0 !important;
+[class*='ControlContainer'] > div > [class*='TopBarContainer'] {
+  background-color: var(--bc-surface-alt) !important;
+  color: var(--bc-text) !important;
   border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 7px 14px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
 }
 
-[class*='TopBarContainer'],
+[class*='ControlContainer'] > div:has(> [class*='TopBarContainer'] [data-testid='expand-button'][aria-label='Collapse']) > [class*='TopBarContainer'] {
+  border-bottom: 1px solid var(--bc-border) !important;
+}
+
+[class*='ControlContainer'] > div:has(> [class*='TopBarContainer'] [data-testid='expand-button'][aria-label='Expand']) > [class*='TopBarContainer'] + div {
+  padding: 0 !important;
+  display: none !important;
+}
+
+[class*='ControlContainer'] > div:has(> [class*='TopBarContainer'] [data-testid='expand-button'][aria-label='Collapse']) > [class*='TopBarContainer'] + div {
+  padding: 14px 18px 18px !important;
+}
+
 [class*='StyledListItemTopBar'] {
   background-color: var(--bc-surface-alt) !important;
   color: var(--bc-text) !important;
