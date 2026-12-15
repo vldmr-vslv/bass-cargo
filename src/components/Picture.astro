@@ -1,4 +1,6 @@
 ---
+import { resolvePictureSources } from '../lib/content';
+
 interface Props {
   name: string;
   alt: string;
@@ -8,13 +10,14 @@ interface Props {
 }
 
 const { name, alt, width, height, eager = false } = Astro.props;
+const sources = resolvePictureSources(name);
 ---
 
 <picture>
-  <source srcset={`/images/${name}.avif`} type="image/avif" />
-  <source srcset={`/images/${name}.webp`} type="image/webp" />
+  {sources.avif && <source srcset={sources.avif} type="image/avif" />}
+  {sources.webp && <source srcset={sources.webp} type="image/webp" />}
   <img
-    src={`/images/${name}.webp`}
+    src={sources.src}
     alt={alt}
     width={width}
     height={height}

@@ -6,6 +6,7 @@ import {
   LOCALE_PATHS,
   getHomepageContent,
   validateContentDocument,
+  resolvePictureSources,
 } from '../src/lib/content.ts';
 
 test('supports all four required locales and maps paths cleanly', () => {
@@ -29,6 +30,14 @@ test('validateContentDocument accepts valid 4-locale single-file JSON and reject
   const leakedBrand = structuredClone(raw);
   leakedBrand.tr.mission.missionText += ' UTİKAD üyesi.';
   assert.throws(() => validateContentDocument(leakedBrand), /reference marker/i);
+
+  const editedStats = structuredClone(raw);
+  for (const locale of SUPPORTED_LOCALES) editedStats[locale].stats.items[0].value = '1650';
+  assert.doesNotThrow(() => validateContentDocument(editedStats));
+
+  const zeroStats = structuredClone(raw);
+  zeroStats.ru.stats.items[0].value = '0';
+  assert.throws(() => validateContentDocument(zeroStats), /positive numeric stats/);
 });
 
 test('getHomepageContent returns localized data, alternates, 5 routes, 6 values, and real stats', () => {
@@ -69,4 +78,27 @@ test('calculator tariffs: every route is priced, and a locale that drifts or lac
   const inverted = structuredClone(raw);
   for (const locale of SUPPORTED_LOCALES) inverted[locale].calculator.tariffs.rates['tr-kz'].air.days = [9, 3];
   assert.throws(() => validateContentDocument(inverted), /invalid tariff/);
+});
+
+test('resolvePictureSources preserves AVIF/WebP for bare asset names and falls back cleanly for CMS-uploaded image paths', () => {
+  assert.deepEqual(resolvePictureSources('segment-ecommerce'), {
+    isBareName: true,
+    avif: '/images/segment-ecommerce.avif',
+    webp: '/images/segment-ecommerce.webp',
+    src: '/images/segment-ecommerce.webp',
+  });
+
+  assert.deepEqual(resolvePictureSources('/images/new-warehouse.jpg'), {
+    isBareName: false,
+    avif: null,
+    webp: null,
+    src: '/images/new-warehouse.jpg',
+  });
+
+  assert.deepEqual(resolvePictureSources('custom-photo.png'), {
+    isBareName: false,
+    avif: null,
+    webp: null,
+    src: '/images/custom-photo.png',
+  });
 });

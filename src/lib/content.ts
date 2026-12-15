@@ -272,7 +272,7 @@ const REQUIRED_SECTIONS: (keyof LocaleContent)[] = [
   'footer',
 ];
 
-const EXPECTED_STATS = ['1500', '3000', '20', '39'];
+const REQUIRED_STATS_COUNT = 4;
 
 const FORBIDDEN_SUBSTRINGS = [
   'darque',
@@ -380,8 +380,11 @@ export function validateContentDocument(doc: unknown): asserts doc is ContentDoc
       locale
     );
     const statValues = entry.stats?.items?.map((s) => s.value) ?? [];
-    if (statValues.join(',') !== EXPECTED_STATS.join(',')) {
-      throw new Error(`Locale "${locale}" stats must match ${EXPECTED_STATS.join(',')}`);
+    if (
+      statValues.length !== REQUIRED_STATS_COUNT ||
+      statValues.some((v) => !/^[1-9]\d*$/.test(v.trim()))
+    ) {
+      throw new Error(`Locale "${locale}" must define ${REQUIRED_STATS_COUNT} positive numeric stats`);
     }
     const strings = collectStrings(entry);
     if (strings.some((s) => s.trim() === '')) {
@@ -405,6 +408,25 @@ export function validateContentDocument(doc: unknown): asserts doc is ContentDoc
   if (rest.some((t) => t !== first)) {
     throw new Error('Calculator tariffs must be identical in every locale');
   }
+}
+
+export function resolvePictureSources(name: string): {
+  isBareName: boolean;
+  avif: string | null;
+  webp: string | null;
+  src: string;
+} {
+  const isBareName = !name.includes('/') && !/\.[a-z0-9]+$/i.test(name);
+  if (isBareName) {
+    return {
+      isBareName: true,
+      avif: `/images/${name}.avif`,
+      webp: `/images/${name}.webp`,
+      src: `/images/${name}.webp`,
+    };
+  }
+  const src = name.startsWith('/') || /^https?:\/\//i.test(name) ? name : `/images/${name}`;
+  return { isBareName: false, avif: null, webp: null, src };
 }
 
 export function getHomepageContent(

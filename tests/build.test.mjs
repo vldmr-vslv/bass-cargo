@@ -28,6 +28,8 @@ test('dist contains all four locale HTML pages and Cloudflare _headers', () => {
     assert.equal(existsSync(new URL(entry.file, DIST)), true, `Missing ${entry.file}`);
   }
   assert.equal(existsSync(new URL('_headers', DIST)), true, 'Missing dist/_headers');
+  assert.equal(existsSync(new URL('admin/index.html', DIST)), true, 'Missing dist/admin/index.html');
+  assert.equal(existsSync(new URL('admin/config.yml', DIST)), true, 'Missing dist/admin/config.yml');
 
   const headers = readDist('_headers');
   assert.match(headers, /Content-Security-Policy:/);
@@ -38,7 +40,8 @@ test('dist contains all four locale HTML pages and Cloudflare _headers', () => {
     if (!line.trim() || line.trim().startsWith('#')) continue;
     const isRoute = line.startsWith('/');
     const isHeader = /^\s{2}[A-Za-z0-9-]+:\s+.+/.test(line);
-    assert.equal(isRoute || isHeader, true, `Invalid _headers line: ${line}`);
+    const isDetach = /^\s{2}!\s+[A-Za-z0-9-]+$/.test(line);
+    assert.equal(isRoute || isHeader || isDetach, true, `Invalid _headers line: ${line}`);
   }
 });
 

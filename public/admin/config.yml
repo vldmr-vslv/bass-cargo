@@ -1,0 +1,664 @@
+backend:
+  name: github
+  repo: vldmr-vslv/bass-cargo
+  branch: main
+  auth_endpoint: api/auth
+
+locale: ru
+
+i18n:
+  structure: single_file
+  locales: [ru, tr, kk, en]
+  default_locale: ru
+
+media_folder: "public/images"
+public_folder: "/images"
+
+collections:
+  - name: "site"
+    label: "Главная страница Bass Cargo"
+    i18n: true
+    files:
+      - name: "homepage"
+        label: "Контент и тарифы (RU / TR / KK / EN)"
+        file: "src/content/homepage.json"
+        i18n: true
+        fields:
+          - label: "SEO и метаданные"
+            name: "seo"
+            widget: "object"
+            i18n: true
+            collapsed: true
+            fields:
+              - { label: "Заголовок страницы (Title)", name: "title", widget: "string", i18n: true }
+              - { label: "Описание (Description)", name: "description", widget: "text", i18n: true }
+
+          - label: "Бренд"
+            name: "brand"
+            widget: "object"
+            i18n: true
+            collapsed: true
+            fields:
+              - { label: "Название компании", name: "name", widget: "string", i18n: duplicate }
+              - { label: "Подзаголовок бренда", name: "tagline", widget: "string", i18n: true }
+
+          - label: "Шапка и меню"
+            name: "header"
+            widget: "object"
+            i18n: true
+            collapsed: true
+            fields:
+              - label: "Пункты меню (фиксировано 5)"
+                name: "nav"
+                widget: "list"
+                i18n: true
+                allow_add: false
+                min: 5
+                max: 5
+                summary: "{{fields.label}} ({{fields.href}})"
+                fields:
+                  - { label: "Название пункта", name: "label", widget: "string", i18n: true }
+                  - { label: "Якорь", name: "href", widget: "string", i18n: duplicate }
+              - { label: "Кнопка в шапке", name: "ctaLabel", widget: "string", i18n: true }
+              - { label: "Якорь кнопки в шапке", name: "ctaHref", widget: "string", i18n: duplicate }
+              - { label: "Подпись кнопки меню (мобильная)", name: "menuLabel", widget: "string", i18n: true }
+              - { label: "Подпись выбора языка", name: "localeLabel", widget: "string", i18n: true }
+
+          - label: "Первый экран (Hero)"
+            name: "hero"
+            widget: "object"
+            i18n: true
+            collapsed: true
+            fields:
+              - { label: "Надзаголовок", name: "eyebrow", widget: "string", i18n: true }
+              - { label: "Главный заголовок (H1)", name: "title", widget: "string", i18n: true }
+              - { label: "Подзаголовок", name: "subtitle", widget: "text", i18n: true }
+              - { label: "Основная кнопка", name: "primaryCta", widget: "string", i18n: true }
+              - { label: "Якорь основной кнопки", name: "primaryHref", widget: "string", i18n: duplicate }
+              - { label: "Вторая кнопка", name: "secondaryCta", widget: "string", i18n: true }
+              - { label: "Якорь второй кнопки", name: "secondaryHref", widget: "string", i18n: duplicate }
+              - { label: "Alt-текст фонового фото", name: "imageAlt", widget: "string", i18n: true }
+              - label: "Ключевые тезисы (3 пункта)"
+                name: "highlights"
+                widget: "list"
+                i18n: true
+                allow_add: false
+                min: 3
+                max: 3
+                field: { label: "Тезис", name: "item", widget: "string" }
+              - label: "Сменяемые фразы заголовка (минимум 3)"
+                name: "rotatingWords"
+                widget: "list"
+                i18n: true
+                min: 3
+                field: { label: "Фраза", name: "word", widget: "string" }
+              - label: "Карточки хабов (фиксировано 2)"
+                name: "hubCards"
+                widget: "list"
+                i18n: true
+                allow_add: false
+                min: 2
+                max: 2
+                summary: "{{fields.badge}}"
+                fields:
+                  - { label: "Бейдж", name: "badge", widget: "string", i18n: duplicate }
+                  - { label: "Виды транспорта", name: "modes", widget: "string", i18n: true }
+                  - { label: "Подпись Откуда", name: "fromLabel", widget: "string", i18n: true }
+                  - { label: "Код отправления", name: "fromCode", widget: "string", i18n: duplicate }
+                  - { label: "Пояснение отправления", name: "fromSub", widget: "string", i18n: true }
+                  - { label: "Текст дуги", name: "arcLabel", widget: "string", i18n: true }
+                  - { label: "Подпись Куда", name: "toLabel", widget: "string", i18n: true }
+                  - { label: "Коды назначения", name: "toCode", widget: "string", i18n: duplicate }
+                  - { label: "Пояснение назначения", name: "toSub", widget: "string", i18n: true }
+                  - { label: "Низ слева", name: "footerLeft", widget: "string", i18n: true }
+                  - { label: "Низ справа", name: "footerRight", widget: "string", i18n: true }
+              - { label: "Подпись карты коридоров", name: "networkLabel", widget: "string", i18n: true }
+              - label: "Сегмент Турция"
+                name: "turkeySegment"
+                widget: "object"
+                i18n: true
+                collapsed: true
+                fields:
+                  - { label: "Код", name: "code", widget: "string", i18n: duplicate }
+                  - { label: "Название", name: "name", widget: "string", i18n: true }
+                  - { label: "Хаб", name: "hub", widget: "string", i18n: true }
+                  - { label: "Бейдж", name: "badge", widget: "string", i18n: true }
+                  - label: "Режимы (3)"
+                    name: "modes"
+                    widget: "list"
+                    i18n: true
+                    allow_add: false
+                    min: 3
+                    max: 3
+                    field: { label: "Режим", name: "mode", widget: "string" }
+                  - { label: "Строка статуса", name: "statusText", widget: "string", i18n: true }
+              - label: "Сегмент Китай"
+                name: "chinaSegment"
+                widget: "object"
+                i18n: true
+                collapsed: true
+                fields:
+                  - { label: "Код", name: "code", widget: "string", i18n: duplicate }
+                  - { label: "Название", name: "name", widget: "string", i18n: true }
+                  - { label: "Хаб", name: "hub", widget: "string", i18n: true }
+                  - { label: "Бейдж", name: "badge", widget: "string", i18n: true }
+                  - label: "Режимы (2)"
+                    name: "modes"
+                    widget: "list"
+                    i18n: true
+                    allow_add: false
+                    min: 2
+                    max: 2
+                    field: { label: "Режим", name: "mode", widget: "string" }
+                  - { label: "Строка статуса", name: "statusText", widget: "string", i18n: true }
+              - { label: "Заголовок стран назначения", name: "destinationsLabel", widget: "string", i18n: true }
+              - label: "Сегменты стран (фиксировано 6)"
+                name: "destinations"
+                widget: "list"
+                i18n: true
+                allow_add: false
+                min: 6
+                max: 6
+                summary: "{{fields.code}} - {{fields.name}}"
+                fields:
+                  - { label: "ID сегмента", name: "id", widget: "string", i18n: duplicate }
+                  - { label: "ID маршрута", name: "routeId", widget: "string", i18n: duplicate }
+                  - label: "Хабы отправления"
+                    name: "origins"
+                    widget: "list"
+                    i18n: true
+                    field: { label: "Хаб", name: "origin", widget: "select", options: ["tr", "cn"] }
+                  - { label: "Код страны", name: "code", widget: "string", i18n: duplicate }
+                  - { label: "Название", name: "name", widget: "string", i18n: true }
+                  - { label: "Города/регион", name: "sub", widget: "string", i18n: true }
+                  - { label: "Виды транспорта", name: "modes", widget: "string", i18n: true }
+                  - { label: "Статус при наведении", name: "statusText", widget: "string", i18n: true }
+
+          - label: "Маршруты (5 карточек)"
+            name: "routes"
+            widget: "object"
+            i18n: true
+            collapsed: true
+            fields:
+              - { label: "Надзаголовок", name: "eyebrow", widget: "string", i18n: true }
+              - { label: "Заголовок", name: "title", widget: "string", i18n: true }
+              - { label: "Вводный текст", name: "lead", widget: "text", i18n: true }
+              - { label: "Кнопка расчёта", name: "ctaLabel", widget: "string", i18n: true }
+              - { label: "Заголовок деталей маршрута", name: "detailsLabel", widget: "string", i18n: true }
+              - label: "Фильтры маршрутов"
+                name: "filters"
+                widget: "object"
+                i18n: true
+                fields:
+                  - { label: "Все", name: "all", widget: "string", i18n: true }
+                  - { label: "Из Турции", name: "tr", widget: "string", i18n: true }
+                  - { label: "Из Китая", name: "cn", widget: "string", i18n: true }
+              - label: "Карточки маршрутов (фиксировано 5)"
+                name: "items"
+                widget: "list"
+                i18n: true
+                allow_add: false
+                min: 5
+                max: 5
+                summary: "{{fields.title}} ({{fields.id}})"
+                fields:
+                  - { label: "ID маршрута (не менять)", name: "id", widget: "string", i18n: duplicate }
+                  - { label: "Код страны отправления", name: "originCode", widget: "select", options: ["tr", "cn"], i18n: duplicate }
+                  - { label: "Код вылета/выхода", name: "fromCode", widget: "string", i18n: duplicate }
+                  - { label: "Код назначения", name: "toCode", widget: "string", i18n: duplicate }
+                  - { label: "Откуда", name: "origin", widget: "string", i18n: true }
+                  - { label: "Куда", name: "destination", widget: "string", i18n: true }
+                  - { label: "Заголовок карточки", name: "title", widget: "string", i18n: true }
+                  - { label: "Краткое описание", name: "summary", widget: "text", i18n: true }
+                  - { label: "Подробное описание", name: "detail", widget: "text", i18n: true }
+                  - label: "Доступные виды транспорта"
+                    name: "modes"
+                    widget: "list"
+                    i18n: true
+                    field: { label: "Вид транспорта", name: "mode", widget: "string" }
+
+          - label: "Услуги и фотокарточки"
+            name: "services"
+            widget: "object"
+            i18n: true
+            collapsed: true
+            fields:
+              - { label: "Надзаголовок", name: "eyebrow", widget: "string", i18n: true }
+              - { label: "Заголовок", name: "title", widget: "string", i18n: true }
+              - { label: "Вводный текст", name: "lead", widget: "text", i18n: true }
+              - label: "Сегменты клиентов (3 карточки)"
+                name: "segments"
+                widget: "list"
+                i18n: true
+                allow_add: false
+                min: 3
+                max: 3
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: "Заголовок", name: "title", widget: "string", i18n: true }
+                  - { label: "Текст", name: "text", widget: "text", i18n: true }
+                  - { label: "Изображение", name: "image", widget: "image", i18n: duplicate, hint: "Имя файла из public/images или новое загруженное фото" }
+              - label: "Направления сервиса (3 карточки)"
+                name: "pillars"
+                widget: "list"
+                i18n: true
+                allow_add: false
+                min: 3
+                max: 3
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: "Заголовок", name: "title", widget: "string", i18n: true }
+                  - { label: "Текст", name: "text", widget: "text", i18n: true }
+                  - { label: "Изображение", name: "image", widget: "image", i18n: duplicate, hint: "Имя файла из public/images или новое загруженное фото" }
+
+          - label: "Миссия и видение"
+            name: "mission"
+            widget: "object"
+            i18n: true
+            collapsed: true
+            fields:
+              - { label: "Надзаголовок", name: "eyebrow", widget: "string", i18n: true }
+              - { label: "Заголовок", name: "title", widget: "string", i18n: true }
+              - { label: "Вводный текст", name: "lead", widget: "text", i18n: true }
+              - { label: "Заголовок миссии", name: "missionLabel", widget: "string", i18n: true }
+              - { label: "Текст миссии", name: "missionText", widget: "text", i18n: true }
+              - { label: "Заголовок видения", name: "visionLabel", widget: "string", i18n: true }
+              - { label: "Текст видения", name: "visionText", widget: "text", i18n: true }
+              - { label: "Alt-текст фото склада", name: "imageAlt", widget: "string", i18n: true }
+
+          - label: "Ценности (6 капсул)"
+            name: "values"
+            widget: "object"
+            i18n: true
+            collapsed: true
+            fields:
+              - { label: "Надзаголовок", name: "eyebrow", widget: "string", i18n: true }
+              - { label: "Заголовок", name: "title", widget: "string", i18n: true }
+              - { label: "Вводный текст", name: "lead", widget: "text", i18n: true }
+              - label: "Ценности (фиксировано 6)"
+                name: "items"
+                widget: "list"
+                i18n: true
+                allow_add: false
+                min: 6
+                max: 6
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: "Иконка", name: "icon", widget: "select", options: ["globe", "heart", "target", "shield", "cpu", "leaf"], i18n: duplicate }
+                  - { label: "Заголовок", name: "title", widget: "string", i18n: true }
+                  - { label: "Описание", name: "text", widget: "text", i18n: true }
+
+          - label: "Статистика (4 цифры)"
+            name: "stats"
+            widget: "object"
+            i18n: true
+            collapsed: true
+            fields:
+              - { label: "Надзаголовок", name: "eyebrow", widget: "string", i18n: true }
+              - { label: "Заголовок", name: "title", widget: "string", i18n: true }
+              - label: "Показатели (фиксировано 4)"
+                name: "items"
+                widget: "list"
+                i18n: true
+                allow_add: false
+                min: 4
+                max: 4
+                summary: "{{fields.value}}{{fields.suffix}} - {{fields.label}}"
+                fields:
+                  - { label: "Число", name: "value", widget: "string", i18n: duplicate }
+                  - { label: "Суффикс (например +)", name: "suffix", widget: "string", required: false, i18n: duplicate }
+                  - { label: "Подпись", name: "label", widget: "string", i18n: true }
+
+          - label: "Калькулятор, форма и тарифы"
+            name: "calculator"
+            widget: "object"
+            i18n: true
+            collapsed: true
+            fields:
+              - { label: "Надзаголовок", name: "eyebrow", widget: "string", i18n: true }
+              - { label: "Заголовок", name: "title", widget: "string", i18n: true }
+              - { label: "Описание", name: "text", widget: "text", i18n: true }
+              - { label: "Дисклеймер под заголовком", name: "disclaimer", widget: "text", i18n: true }
+              - { label: "Тег панели", name: "panelTag", widget: "string", i18n: true }
+              - { label: "Подпись поля Направление", name: "routeLabel", widget: "string", i18n: true }
+              - { label: "Подпись поля Транспорт", name: "modeLabel", widget: "string", i18n: true }
+              - label: "Названия видов транспорта"
+                name: "modes"
+                widget: "object"
+                i18n: true
+                fields:
+                  - { label: "Авто", name: "auto", widget: "string", i18n: true }
+                  - { label: "Авиа", name: "air", widget: "string", i18n: true }
+                  - { label: "Море", name: "sea", widget: "string", i18n: true }
+              - { label: "Подпись Вес", name: "weightLabel", widget: "string", i18n: true }
+              - { label: "Плейсхолдер Вес", name: "weightPlaceholder", widget: "string", i18n: true }
+              - { label: "Подпись Объём", name: "volumeLabel", widget: "string", i18n: true }
+              - { label: "Плейсхолдер Объём", name: "volumePlaceholder", widget: "string", i18n: true }
+              - { label: "Подсказка пустого результата", name: "emptyResult", widget: "string", i18n: true }
+              - { label: "Ошибка веса", name: "weightError", widget: "string", i18n: true }
+              - { label: "Ошибка объёма", name: "volumeError", widget: "string", i18n: true }
+              - { label: "Единица плотности", name: "densityUnit", widget: "string", i18n: true }
+              - { label: "Подпись Плотность", name: "densityLabel", widget: "string", i18n: true }
+              - { label: "Подпись Срок", name: "daysLabel", widget: "string", i18n: true }
+              - { label: "Единица срока", name: "daysUnit", widget: "string", i18n: true }
+              - { label: "Подпись Вилка цены", name: "priceLabel", widget: "string", i18n: true }
+              - { label: "Подпись базы расчёта", name: "basisLabel", widget: "string", i18n: true }
+              - { label: "База: фактический вес", name: "basisWeight", widget: "string", i18n: true }
+              - { label: "База: объёмный вес", name: "basisVolume", widget: "string", i18n: true }
+              - { label: "Кнопка Перенести в заявку", name: "toEnquiryLabel", widget: "string", i18n: true }
+              - { label: "Кнопка Отправить в WhatsApp", name: "toWhatsappLabel", widget: "string", i18n: true }
+              - { label: "Уведомление WhatsApp (демо)", name: "whatsappDemoNotice", widget: "text", i18n: true }
+              - { label: "Шаблон резюме груза", name: "summaryTemplate", widget: "text", i18n: true, hint: "Доступные подстановки: {route}, {mode}, {weight}, {volume}, {density}" }
+              - label: "Форма заявки (Enquiry)"
+                name: "form"
+                widget: "object"
+                i18n: true
+                collapsed: true
+                fields:
+                  - { label: "Заголовок формы", name: "title", widget: "string", i18n: true }
+                  - { label: "Имя", name: "nameLabel", widget: "string", i18n: true }
+                  - { label: "Телефон", name: "phoneLabel", widget: "string", i18n: true }
+                  - { label: "Email", name: "emailLabel", widget: "string", i18n: true }
+                  - { label: "Описание груза", name: "messageLabel", widget: "string", i18n: true }
+                  - { label: "Кнопка отправки", name: "submitLabel", widget: "string", i18n: true }
+                  - { label: "Ошибка имени", name: "nameError", widget: "string", i18n: true }
+                  - { label: "Ошибка описания", name: "messageError", widget: "string", i18n: true }
+                  - { label: "Ошибка телефона", name: "phoneError", widget: "string", i18n: true }
+                  - { label: "Ошибка email", name: "emailError", widget: "string", i18n: true }
+                  - { label: "Уведомление об отправке", name: "demoNotice", widget: "text", i18n: true }
+              - label: "Тарифы и сроки калькулятора (единые для всех языков)"
+                name: "tariffs"
+                widget: "object"
+                i18n: true
+                hint: "Редактируйте на вкладке RU: значения автоматически дублируются во все языки"
+                fields:
+                  - { label: "Валюта", name: "currency", widget: "string", i18n: duplicate }
+                  - label: "Объёмный порог (кг/м3)"
+                    name: "volumetricKgPerM3"
+                    widget: "object"
+                    i18n: true
+                    fields:
+                      - { label: "Авто (кг/м3)", name: "auto", widget: "number", value_type: "float", min: 1, i18n: duplicate }
+                      - { label: "Авиа (кг/м3)", name: "air", widget: "number", value_type: "float", min: 1, i18n: duplicate }
+                      - { label: "Море (кг/м3)", name: "sea", widget: "number", value_type: "float", min: 1, i18n: duplicate }
+                  - label: "Ставки и сроки по маршрутам"
+                    name: "rates"
+                    widget: "object"
+                    i18n: true
+                    fields:
+                      - label: "Турция -> Россия и Беларусь (tr-ru-by)"
+                        name: "tr-ru-by"
+                        widget: "object"
+                        i18n: true
+                        fields:
+                          - label: "Авто"
+                            name: "auto"
+                            widget: "object"
+                            i18n: true
+                            fields:
+                              - label: "Срок, дней [мин, макс]"
+                                name: "days"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "Дни", name: "val", widget: "number", value_type: "int", min: 1 }
+                              - label: "Ставка, $/кг [мин, макс]"
+                                name: "perKg"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "$/кг", name: "val", widget: "number", value_type: "float", min: 0.01, step: 0.05 }
+                          - label: "Авиа"
+                            name: "air"
+                            widget: "object"
+                            i18n: true
+                            fields:
+                              - label: "Срок, дней [мин, макс]"
+                                name: "days"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "Дни", name: "val", widget: "number", value_type: "int", min: 1 }
+                              - label: "Ставка, $/кг [мин, макс]"
+                                name: "perKg"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "$/кг", name: "val", widget: "number", value_type: "float", min: 0.01, step: 0.05 }
+                      - label: "Турция -> Казахстан (tr-kz)"
+                        name: "tr-kz"
+                        widget: "object"
+                        i18n: true
+                        fields:
+                          - label: "Авто"
+                            name: "auto"
+                            widget: "object"
+                            i18n: true
+                            fields:
+                              - label: "Срок, дней [мин, макс]"
+                                name: "days"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "Дни", name: "val", widget: "number", value_type: "int", min: 1 }
+                              - label: "Ставка, $/кг [мин, макс]"
+                                name: "perKg"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "$/кг", name: "val", widget: "number", value_type: "float", min: 0.01, step: 0.05 }
+                          - label: "Авиа"
+                            name: "air"
+                            widget: "object"
+                            i18n: true
+                            fields:
+                              - label: "Срок, дней [мин, макс]"
+                                name: "days"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "Дни", name: "val", widget: "number", value_type: "int", min: 1 }
+                              - label: "Ставка, $/кг [мин, макс]"
+                                name: "perKg"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "$/кг", name: "val", widget: "number", value_type: "float", min: 0.01, step: 0.05 }
+                      - label: "Турция -> Кыргызстан (tr-kg)"
+                        name: "tr-kg"
+                        widget: "object"
+                        i18n: true
+                        fields:
+                          - label: "Авто"
+                            name: "auto"
+                            widget: "object"
+                            i18n: true
+                            fields:
+                              - label: "Срок, дней [мин, макс]"
+                                name: "days"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "Дни", name: "val", widget: "number", value_type: "int", min: 1 }
+                              - label: "Ставка, $/кг [мин, макс]"
+                                name: "perKg"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "$/кг", name: "val", widget: "number", value_type: "float", min: 0.01, step: 0.05 }
+                          - label: "Авиа"
+                            name: "air"
+                            widget: "object"
+                            i18n: true
+                            fields:
+                              - label: "Срок, дней [мин, макс]"
+                                name: "days"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "Дни", name: "val", widget: "number", value_type: "int", min: 1 }
+                              - label: "Ставка, $/кг [мин, макс]"
+                                name: "perKg"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "$/кг", name: "val", widget: "number", value_type: "float", min: 0.01, step: 0.05 }
+                      - label: "Турция -> ЕС и Балканы (tr-eu-balkans)"
+                        name: "tr-eu-balkans"
+                        widget: "object"
+                        i18n: true
+                        fields:
+                          - label: "Авто"
+                            name: "auto"
+                            widget: "object"
+                            i18n: true
+                            fields:
+                              - label: "Срок, дней [мин, макс]"
+                                name: "days"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "Дни", name: "val", widget: "number", value_type: "int", min: 1 }
+                              - label: "Ставка, $/кг [мин, макс]"
+                                name: "perKg"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "$/кг", name: "val", widget: "number", value_type: "float", min: 0.01, step: 0.05 }
+                          - label: "Авиа"
+                            name: "air"
+                            widget: "object"
+                            i18n: true
+                            fields:
+                              - label: "Срок, дней [мин, макс]"
+                                name: "days"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "Дни", name: "val", widget: "number", value_type: "int", min: 1 }
+                              - label: "Ставка, $/кг [мин, макс]"
+                                name: "perKg"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "$/кг", name: "val", widget: "number", value_type: "float", min: 0.01, step: 0.05 }
+                      - label: "Китай -> Россия и Беларусь (cn-ru-by)"
+                        name: "cn-ru-by"
+                        widget: "object"
+                        i18n: true
+                        fields:
+                          - label: "Авто"
+                            name: "auto"
+                            widget: "object"
+                            i18n: true
+                            fields:
+                              - label: "Срок, дней [мин, макс]"
+                                name: "days"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "Дни", name: "val", widget: "number", value_type: "int", min: 1 }
+                              - label: "Ставка, $/кг [мин, макс]"
+                                name: "perKg"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "$/кг", name: "val", widget: "number", value_type: "float", min: 0.01, step: 0.05 }
+                          - label: "Море"
+                            name: "sea"
+                            widget: "object"
+                            i18n: true
+                            fields:
+                              - label: "Срок, дней [мин, макс]"
+                                name: "days"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "Дни", name: "val", widget: "number", value_type: "int", min: 1 }
+                              - label: "Ставка, $/кг [мин, макс]"
+                                name: "perKg"
+                                widget: "list"
+                                i18n: true
+                                allow_add: false
+                                min: 2
+                                max: 2
+                                field: { label: "$/кг", name: "val", widget: "number", value_type: "float", min: 0.01, step: 0.05 }
+
+          - label: "Контакты и карта"
+            name: "contacts"
+            widget: "object"
+            i18n: true
+            collapsed: true
+            fields:
+              - { label: "Надзаголовок", name: "eyebrow", widget: "string", i18n: true }
+              - { label: "Заголовок", name: "title", widget: "string", i18n: true }
+              - { label: "Вводный текст", name: "lead", widget: "text", i18n: true }
+              - { label: "Подпись офиса в Стамбуле", name: "istanbulLabel", widget: "string", i18n: true }
+              - { label: "Адрес офиса в Стамбуле", name: "istanbulAddress", widget: "string", i18n: true }
+              - { label: "Кнопка показать карту", name: "mapShowLabel", widget: "string", i18n: true }
+              - { label: "Кнопка скрыть карту", name: "mapHideLabel", widget: "string", i18n: true }
+              - { label: "Широта карты", name: "mapLat", widget: "string", i18n: duplicate }
+              - { label: "Долгота карты", name: "mapLng", widget: "string", i18n: duplicate }
+              - { label: "Заголовок каналов связи", name: "channelsLabel", widget: "string", i18n: true }
+              - { label: "Кнопка WhatsApp", name: "whatsappLabel", widget: "string", i18n: true }
+              - { label: "Кнопка Telegram", name: "telegramLabel", widget: "string", i18n: true }
+              - { label: "Ответ в демо-режиме", name: "demoReply", widget: "text", i18n: true }
+              - { label: "Подпись Email", name: "emailLabel", widget: "string", i18n: true }
+              - { label: "Email адрес", name: "emailValue", widget: "string", i18n: duplicate }
+              - { label: "Заголовок телефонов", name: "phonesLabel", widget: "string", i18n: true }
+              - label: "Телефоны офисов"
+                name: "phones"
+                widget: "list"
+                i18n: true
+                min: 1
+                summary: "{{fields.city}}: {{fields.value}}"
+                fields:
+                  - { label: "Город", name: "city", widget: "string", i18n: true }
+                  - { label: "Номер", name: "value", widget: "string", i18n: duplicate }
+
+          - label: "Подвал (Footer)"
+            name: "footer"
+            widget: "object"
+            i18n: true
+            collapsed: true
+            fields:
+              - { label: "Копирайт", name: "copyright", widget: "string", i18n: true }
+              - { label: "Примечание", name: "note", widget: "string", i18n: true }
