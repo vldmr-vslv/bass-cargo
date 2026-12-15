@@ -2944,7 +2944,30 @@ textarea.calc-field-dark {
   .routes-sticky-aside {
     position: sticky;
     top: var(--sticky-top, 88px);
+    max-height: calc(100svh - var(--sticky-top, 88px) - 1rem);
+    gap: clamp(0.5rem, 1svh, 0.85rem);
     transition: top 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .routes-sticky-aside .section-title {
+    font-size: clamp(1.4rem, 2.2vw, 2.05rem);
+  }
+  .routes-sticky-aside .section-rule {
+    margin-top: 0.55rem;
+  }
+  .routes-sticky-aside .section-lead {
+    margin-top: 0.6rem;
+    font-size: var(--text-base);
+  }
+  .routes-sticky-aside .stack-progress-card {
+    padding: 0.6rem 1rem;
+  }
+  .routes-sticky-aside .route-segment-stage {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+  .routes-sticky-aside .route-segment-viewport {
+    aspect-ratio: auto;
+    height: clamp(150px, 24svh, 240px);
   }
   .route-card {
     position: sticky;
